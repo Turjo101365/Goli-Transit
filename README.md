@@ -1,3 +1,65 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg">
+  <img alt="EZZ GO: Leave on time in Dhaka — with honest p50 / p90 estimates." src="docs/brand/banner-light.svg" width="100%">
+</picture>
+
+<p align="center"><b lang="bn">ঢাকায় ঠিক সময়ে রওনা দিন</b><br><sub>"Leave on time in Dhaka"</sub></p>
+
+**A multi-modal transit planner and departure-time advisor for Dhaka commuters (Goli-Transit).** EZZ GO combines the MRT-6 metro, buses, CNGs, rickshaws and walking, gives every time estimate as a p50 / p90 pair, and only reports what it observed — in Bangla and English.
+
+![Node.js: Express](https://img.shields.io/badge/Node.js-Express-1F1214?logo=nodedotjs) ![React: Vite](https://img.shields.io/badge/React-Vite-1F1214?logo=react) ![Leaflet: maps](https://img.shields.io/badge/Leaflet-maps-1F1214?logo=leaflet) ![MySQL: + Redis](https://img.shields.io/badge/MySQL-%2B%20Redis-1F1214?logo=mysql)
+
+|  |  |
+| --- | --- |
+| **Live app** | <https://frontend-nine-ashen-17.vercel.app> |
+| **Repository** | https://github.com/Turjo101365/goli-transit |
+
+<p align="center">
+  <img src="docs/screens/overview.webp" width="1200" alt="EZZ GO home page in Bangla with the metro, live disruptions and route options">
+</p>
+
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+
+## In 30 seconds
+
+- **The problem.** Dhaka trips are unpredictable; an average ETA hides the risk of being very late.
+- **What we built.** Multi-modal route options with real MRT-6 stations and fares, BRTA bus and CNG fare formulas and OSRM road distances.
+- **How it decides.** Departure time is chosen against p90, not p50; anomalies are measured against each corridor’s own baseline. No machine learning yet.
+- **Where it stands.** Live. A real Dhaka bus route / stop graph is still missing and is not invented.
+
+## How it works
+
+```mermaid
+flowchart LR
+  U["Trip request"] --> R["Route options<br/>metro · bus · CNG · rickshaw · walk"]
+  R --> E["Estimates<br/>p50 and p90"]
+  E --> D["Departure advice<br/>chosen against p90"]
+  L["Live observations"] --> A["Anomaly check<br/>corridor baseline · CUSUM"]
+  A --> D
+```
+
+## Limitations
+
+- No real Dhaka bus route / stop data yet; bus legs use real road distance and fare formulas only.
+- Alerts are deliberately conservative (minimum 12-minute saving, 10-minute cooldown).
+
+## Team
+
+| Name | Role | GitHub |
+| --- | --- | --- |
+| Tanmoy Chowdhury Turjo | Lead developer | [@Turjo101365](https://github.com/Turjo101365) |
+
+## Licence
+
+No licence file has been added yet; all rights reserved by the authors until one is.
+
+## Full technical documentation
+
+The complete original write-up — architecture, API reference, configuration and design notes — is kept below unchanged.
+
+<details>
+<summary><b>Open the full documentation</b></summary>
+
 # 🚇 EZZ GO (Goli-Transit)
 ### Multi-Modal Hyper-Local Transit Routing Engine & Live Command Center for High-Density Cities
 
@@ -336,3 +398,9 @@ This project is open-source and available under the [MIT License](LICENSE).
 ---
 
 *Built with ❤️ for resilient urban transit navigation in Dhaka city.*
+
+</details>
+
+---
+
+<p align="center"><sub>Part of <a href="https://github.com/Turjo101365">Tanmoy Chowdhury Turjo</a>’s portfolio · <a href="https://turjo-portfolio.onrender.com">turjo-portfolio.onrender.com</a></sub></p>
