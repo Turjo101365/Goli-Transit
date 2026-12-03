@@ -18,7 +18,7 @@
   <img src="docs/screens/overview.webp" width="1200" alt="EZZ GO home page in Bangla with the metro, live disruptions and route options">
 </p>
 
-**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [Screenshots](#screenshots) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
 
 ## In 30 seconds
 
@@ -37,6 +37,16 @@ flowchart LR
   L["Live observations"] --> A["Anomaly check<br/>corridor baseline · CUSUM"]
   A --> D
 ```
+
+## Screenshots
+
+Every page, one picture each. Captured from the live site.
+
+<table>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/home.webp" alt="Home (Bangla)"><br><sub><b>Home (Bangla)</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/map.webp" alt="Route map"><br><sub><b>Route map</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/live.webp" alt="Live disruptions"><br><sub><b>Live disruptions</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/belt.webp" alt="Metro belt"><br><sub><b>Metro belt</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/login.webp" alt="Login"><br><sub><b>Login</b></sub></td></tr>
+</table>
 
 ## Limitations
 
