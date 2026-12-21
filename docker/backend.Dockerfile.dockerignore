@@ -1,0 +1,8 @@
+*
+!backend
+backend/node_modules
+backend/tests
+backend/.env
+backend/.env.*
+!backend/.env.example
+**/*.log
