@@ -208,6 +208,22 @@ npm run dev              # http://localhost:5173
 
 Optional traffic polling from TomTom: `cd backend && npm run poll` (needs `TOMTOM_API_KEY`). The repository also has a `docker-compose.yml` and Capacitor projects for Android and iOS (`npm run cap:sync`).
 
+## Docker images
+
+GitHub Actions (`.github/workflows/docker-publish.yml`) builds two images on every push and pushes them to Docker Hub from `main` and from `v*` tags:
+
+| Image | Dockerfile | Port |
+|---|---|---|
+| `<dockerhub-user>/goli-transit-backend` | `docker/backend.Dockerfile` | 8080 |
+| `<dockerhub-user>/goli-transit-frontend` | `docker/frontend.Dockerfile` (nginx) | 8080 |
+
+```bash
+docker run -p 8080:8080 --env-file backend/.env <dockerhub-user>/goli-transit-backend   # needs JWT_SECRET and DATABASE_URL
+docker build -f docker/frontend.Dockerfile --build-arg VITE_BACKEND_ENDPOINT=https://your-api -t goli-transit-frontend .
+```
+
+Both build from the repository root. The backend refuses to start in production without a real `JWT_SECRET`. The frontend's backend address and Google client ID are compiled in at build time; the published frontend image has neither, so build your own with `--build-arg` for a deployment. `.env` files are kept out of the images.
+
 ## Deploy
 
 | Part | Service | Notes |
