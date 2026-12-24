@@ -161,7 +161,9 @@ async function connect() {
 			connected: false,
 			dialect: dbConfig.dialect,
 			enabled: true,
-			reason: 'connection_failed'
+			reason: 'connection_failed',
+			// Only the code (ENETUNREACH, ENOTFOUND, 28P01, ...): the message can name the host or user.
+			code: error.code || 'UNKNOWN'
 		};
 		logger.warn(`${dbConfig.dialect === 'postgres' ? 'PostgreSQL' : 'MySQL'} unavailable, continuing without DB persistence`, {
 			message: error.message
