@@ -1,12 +1,6 @@
 import { dbQuery } from '../config/db.js';
 import { invalidateFareRulesCache } from '../services/fare.service.js';
-
-function formatMySqlDateTime(val) {
-  if (!val) return null;
-  const d = new Date(val);
-  if (Number.isNaN(d.getTime())) return null;
-  return d.toISOString().slice(0, 19).replace('T', ' ');
-}
+import { formatMySqlDateTime } from '../utils/mysqlDateTime.js';
 
 export const adminRepository = {
   // --- 1. OVERVIEW & ANALYTICS ---
