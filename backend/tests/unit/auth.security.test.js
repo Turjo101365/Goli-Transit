@@ -1,9 +1,12 @@
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
 import { env } from '../../src/config/env.js';
+import { closeDb } from '../../src/config/db.js';
 import { hashPassword, verifyPassword } from '../../src/utils/password.js';
 import { createAuthToken, verifyAuthToken } from '../../src/utils/token.js';
+
+after(closeDb);
 
 test('password hashes can be verified without storing plain text', () => {
 	const password = 'secret123';

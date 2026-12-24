@@ -65,6 +65,7 @@ export const dbConfig = {
 };
 
 let pool = null;
+let pendingConnection = null;
 let status = {
 	initialized: false,
 	connected: false,
@@ -89,6 +90,15 @@ export async function initDb() {
 		return pool;
 	}
 
+	// Queries that arrive while the first connection is still opening share it,
+	// otherwise each of them would open a pool that nobody closes.
+	pendingConnection ??= connect().finally(() => {
+		pendingConnection = null;
+	});
+	return pendingConnection;
+}
+
+async function connect() {
 	let candidatePool = null;
 
 	try {
@@ -276,6 +286,7 @@ export function getDbStatus() {
 }
 
 export async function closeDb() {
+	await pendingConnection;
 	if (pool) {
 		await pool.end().catch(() => {});
 		pool = null;
