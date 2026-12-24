@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CircleMarker, MapContainer, Marker, Polyline, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import { CircleMarker, MapContainer, Marker, Polyline, Popup, TileLayer } from 'react-leaflet';
 import '../styles/tokens.css';
 import { createRoute, getGraphSnapshot, simulateRoute } from '../services/route.service.js';
 import { getCondition } from '../services/condition.service.js';
@@ -14,46 +14,9 @@ import { t, num, formatClock } from './map/text.js';
 import { DHAKA_CENTER, ESRI_URLS, COLOUR_BY_THEME, getModeLineStyle, pinIcon } from './map/mapStyle.js';
 import { WEATHER_CONDITION_LABEL, HEAT_CONDITION_LABEL, weatherSuggestion } from './map/weatherText.js';
 import { buildArriveByOptions } from './map/arriveBy.js';
+import { FitBoundsHandler, MapClickHandler } from './map/MapHandlers.jsx';
 
-const ACCESS_WALK_LIMIT_KM = 0.9; // Keeps the active route or picked endpoints in view whenever selection changes
-function FitBoundsHandler({ selectedOption, originLat, originLng, destLat, destLng }) {
-	const map = useMap();
-
-	useEffect(() => {
-		if (selectedOption?.segments?.length) {
-			const allPts = selectedOption.segments.flatMap((s) => s.pts || []);
-			if (allPts.length >= 2) {
-				map.fitBounds(allPts, { padding: [45, 45], maxZoom: 15 });
-				return;
-			}
-		}
-
-		if (originLat != null && originLng != null && destLat != null && destLng != null) {
-			map.fitBounds(
-				[[originLat, originLng], [destLat, destLng]],
-				{ padding: [45, 45], maxZoom: 15 }
-			);
-		}
-	}, [map, selectedOption?.id, originLat, originLng, destLat, destLng]);
-
-	return null;
-}
-
-function MapClickHandler({ armed, onPick }) {
-	useMapEvents({
-		click(event) {
-			if (!armed) {
-				return;
-			}
-
-			onPick({ lat: event.latlng.lat, lng: event.latlng.lng });
-		}
-	});
-
-	return null;
-}
-
-// Real street address for a picked point, via Nominatim's reverse endpoint
+const ACCESS_WALK_LIMIT_KM = 0.9; // Real street address for a picked point, via Nominatim's reverse endpoint
 // (same free, no-key service already used for forward search) — replaces
 // raw "lat, lng" text with something a person can actually read. Returns
 // null on any failure so callers keep their existing fallback label.
