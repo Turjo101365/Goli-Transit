@@ -8,7 +8,7 @@ import { RouteOptionsTable } from './RouteOptionsTable.jsx';
 import { useLanguage } from '../state/LanguageContext.jsx';
 import { useTheme } from '../state/ThemeContext.jsx';
 import { useTrip } from '../state/TripContext.jsx';
-import { t, num, formatClock } from './map/text.js';
+import { t, formatClock } from './map/text.js';
 import { ESRI_URLS, COLOUR_BY_THEME, pinIcon } from './map/mapStyle.js';
 import { buildArriveByOptions } from './map/arriveBy.js';
 import { reverseGeocode } from '../services/geocode.service.js';
@@ -17,6 +17,7 @@ import { WeatherNow } from './map/WeatherNow.jsx';
 import { EndpointFields } from './map/EndpointFields.jsx';
 import { RouteMap } from './map/RouteMap.jsx';
 import { RouteSimulation } from './map/RouteSimulation.jsx';
+import { RouteSummary } from './map/RouteSummary.jsx';
 
 const ACCESS_WALK_LIMIT_KM = 0.9; export function EzzGoMap() {
 	const { lang } = useLanguage();
@@ -457,25 +458,7 @@ const ACCESS_WALK_LIMIT_KM = 0.9; export function EzzGoMap() {
 				) : null}
 
 				{selectedOption ? (
-					<div className="panel" style={{ marginTop: 12, padding: '12px 16px', display: 'flex', gap: 28, flexWrap: 'wrap' }}>
-						<div>
-							{/* Never a single ETA — p50 (usual) and p90 (bad day) side by side, same pairing as the options table above. */}
-							<p className="t-label">{t('সময়', 'Time', lang)}</p>
-							<p className="t-num" style={{ fontSize: 18 }}>
-								{num(selectedOption.p50, lang)} · {num(selectedOption.p90, lang)} {t('মিনিট', 'min', lang)}
-							</p>
-						</div>
-						<div>
-							<p className="t-label">{t('দূরত্ব', 'Distance', lang)}</p>
-							<p className="t-num" style={{ fontSize: 18 }}>{num(selectedOption.distanceKm, lang)} {t('কিমি', 'km', lang)}</p>
-						</div>
-						<div>
-							<p className="t-label">{t('ভাড়া', 'Fare', lang)}</p>
-							<p className="t-num" style={{ fontSize: 18 }}>
-								{selectedOption.fare === null ? t('পরিবর্তনশীল', 'Varies', lang) : `৳${num(selectedOption.fare, lang)}`}
-							</p>
-						</div>
-					</div>
+					<RouteSummary lang={lang} selectedOption={selectedOption} />
 				) : null}
 				</div>
 
