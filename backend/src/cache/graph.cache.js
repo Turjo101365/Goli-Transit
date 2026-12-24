@@ -5,9 +5,11 @@ import { graphLoader } from '../modules/graph/graph.loader.js';
 import { redisClient } from './redis.client.js';
 import { redisConfig } from '../config/redis.js';
 import { Graph } from '../core/graph-engine/graph.js';
+import { logger } from '../utils/logger.js';
 
 // v3: edges carry fareTaka — a v2 entry would bring the graph back without fares.
 const GRAPH_CACHE_KEY = 'graph-cache:v3:snapshot';
+const FALLBACK_RETRY_MS = 30_000;
 
 export const graphCache = {
 	graph: null,
@@ -51,14 +53,31 @@ function graphFromSnapshot(snapshot) {
 	return graph;
 }
 
+// The empty graph the loader returns when the database gives no stations.
+function isFallback(graph) {
+	return graph === graphBuilder();
+}
+
 async function persistSnapshot(snapshot) {
+	if (isFallback(graphCache.graph)) {
+		return; // would come back later as if it were the real graph
+	}
+
 	await redisClient.setJson(GRAPH_CACHE_KEY, snapshot, redisConfig.graphTtlSeconds);
 }
 
 let initPromise = null;
+let nextFallbackRetry = 0;
 
 export async function ensureGraphCache() {
 	if (graphCache.graph) {
+		// The database can come back after the server started without it. Requests
+		// are not held up: they get the empty graph until the stations are there.
+		if (isFallback(graphCache.graph) && Date.now() >= nextFallbackRetry) {
+			nextFallbackRetry = Date.now() + FALLBACK_RETRY_MS;
+			void replaceFallback();
+		}
+
 		return graphCache.graph;
 	}
 
@@ -73,17 +92,8 @@ export async function ensureGraphCache() {
 				return graphCache.graph;
 			}
 
-			graphCache.graph = await graphLoader();
-			if (!graphCache.graph) {
-				graphCache.graph = graphBuilder();
-				graphCache.source = 'seed';
-			} else {
-				graphCache.source = 'database';
-			}
-
-			graphCache.snapshot = graphCache.graph.snapshot();
-			graphCache.lastUpdatedAt = timestamp();
-			await persistSnapshot(graphCache.snapshot);
+			await useGraph((await graphLoader()) || graphBuilder());
+			nextFallbackRetry = Date.now() + FALLBACK_RETRY_MS;
 			return graphCache.graph;
 		})().finally(() => {
 			initPromise = null;
@@ -91,6 +101,26 @@ export async function ensureGraphCache() {
 	}
 
 	return initPromise;
+}
+
+async function useGraph(graph) {
+	graphCache.graph = graph;
+	graphCache.source = isFallback(graph) ? 'seed' : 'database';
+	graphCache.snapshot = graph.snapshot();
+	graphCache.lastUpdatedAt = timestamp();
+	await persistSnapshot(graphCache.snapshot);
+}
+
+async function replaceFallback() {
+	try {
+		const graph = await graphLoader();
+		if (graph && !isFallback(graph) && isFallback(graphCache.graph)) {
+			await useGraph(graph);
+			logger.info('Stations loaded after a start without them', { nodes: graph.nodes.size });
+		}
+	} catch (error) {
+		logger.warn('Stations still unavailable', { message: error.message });
+	}
 }
 
 export async function refreshGraphSnapshot() {
