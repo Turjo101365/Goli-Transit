@@ -15,32 +15,9 @@ import { DHAKA_CENTER, ESRI_URLS, COLOUR_BY_THEME, getModeLineStyle, pinIcon } f
 import { WEATHER_CONDITION_LABEL, HEAT_CONDITION_LABEL, weatherSuggestion } from './map/weatherText.js';
 import { buildArriveByOptions } from './map/arriveBy.js';
 import { FitBoundsHandler, MapClickHandler } from './map/MapHandlers.jsx';
+import { reverseGeocode } from '../services/geocode.service.js';
 
-const ACCESS_WALK_LIMIT_KM = 0.9; // Real street address for a picked point, via Nominatim's reverse endpoint
-// (same free, no-key service already used for forward search) — replaces
-// raw "lat, lng" text with something a person can actually read. Returns
-// null on any failure so callers keep their existing fallback label.
-async function reverseGeocode(lat, lng) {
-	try {
-		const url = new URL('https://nominatim.openstreetmap.org/reverse');
-		url.searchParams.set('format', 'jsonv2');
-		url.searchParams.set('lat', lat);
-		url.searchParams.set('lon', lng);
-		url.searchParams.set('zoom', '18');
-
-		const response = await fetch(url.toString());
-		if (!response.ok) {
-			return null;
-		}
-
-		const data = await response.json();
-		return data?.display_name || null;
-	} catch {
-		return null;
-	}
-}
-
-const PREFERENCE_OPTIONS = [
+const ACCESS_WALK_LIMIT_KM = 0.9; const PREFERENCE_OPTIONS = [
 	{ id: 'fastest', icon: '⚡', bn: 'দ্রুততম', en: 'Fastest', descBn: 'সর্বনিম্ন সময়', descEn: 'Min travel time' },
 	{ id: 'comfortable', icon: '🛋', bn: 'আরামদায়ক', en: 'Comfortable', descBn: 'কম বদল ও কম হাঁটা', descEn: 'Fewer transfers' },
 	{ id: 'family', icon: '👨‍👩‍👧', bn: 'পারিবারিক', en: 'Family', descBn: 'সর্বোচ্চ আরাম ও নিরাপত্তা', descEn: 'Family safe' },
