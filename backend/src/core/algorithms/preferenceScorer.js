@@ -1,3 +1,4 @@
+import { toBanglaDigits } from '../../utils/banglaDigits.js';
 /**
  * Preference Scorer & Route Ranking Engine for Goli Transit
  *
@@ -166,7 +167,7 @@ export function generateRouteBadges(option, metrics, preference, isTopRanked) {
 	} else {
 		tags.push({
 			id: 'transfers',
-			bn: `${transfersCount}টি বাহন বদল`,
+			bn: `${toBanglaDigits(transfersCount)}টি বাহন বদল`,
 			en: `${transfersCount} transfer${transfersCount > 1 ? 's' : ''}`
 		});
 	}
@@ -188,7 +189,7 @@ export function generateRouteBadges(option, metrics, preference, isTopRanked) {
 	} else if (estimatedFare <= 30) {
 		tags.push({
 			id: 'low_fare',
-			bn: `সাশ্রয়ী ভাড়া (৳${estimatedFare})`,
+			bn: `সাশ্রয়ী ভাড়া (৳${toBanglaDigits(estimatedFare)})`,
 			en: `Budget Friendly (৳${estimatedFare})`
 		});
 	}
@@ -198,7 +199,7 @@ export function generateRouteBadges(option, metrics, preference, isTopRanked) {
 		switch (preference) {
 			case PREFERENCES.FASTEST:
 				recommendationReason = {
-					bn: `⚡ দ্রুততম রুট: প্রায় ${option.p50} মিনিটে গন্তব্যে পৌঁছাবে`,
+					bn: `⚡ দ্রুততম রুট: প্রায় ${toBanglaDigits(option.p50)} মিনিটে গন্তব্যে পৌঁছাবে`,
 					en: `⚡ Fastest Route: Estimated ${option.p50} mins travel time`
 				};
 				break;
@@ -222,7 +223,7 @@ export function generateRouteBadges(option, metrics, preference, isTopRanked) {
 				break;
 			case PREFERENCES.CHEAPEST:
 				recommendationReason = {
-					bn: `💰 সবচেয়ে সাশ্রয়ী: আনুমানিক মাত্র ৳${estimatedFare}`,
+					bn: `💰 সবচেয়ে সাশ্রয়ী: আনুমানিক মাত্র ৳${toBanglaDigits(estimatedFare)}`,
 					en: `💰 Most Affordable: Estimated only ৳${estimatedFare}`
 				};
 				break;

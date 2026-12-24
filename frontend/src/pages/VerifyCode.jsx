@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { toBanglaDigits } from '../utils/format.js';
 import { AuthShell, AuthField, authInputStyle } from '../components/AuthShell.jsx';
 import { useLanguage } from '../state/LanguageContext.jsx';
 
@@ -15,7 +16,7 @@ const TEXT = {
     submitting: 'যাচাই করা হচ্ছে…',
     resend: 'নতুন কোড পাঠান',
     resending: 'কোড পাঠানো হচ্ছে…',
-    resendCooldown: (seconds) => `${seconds} সেকেন্ড পর পুনরায় পাঠান`,
+    resendCooldown: (seconds) => `${toBanglaDigits(seconds)} সেকেন্ড পর পুনরায় পাঠান`,
     wrongEmail: 'ভুল ইমেইল দিয়েছেন?',
     changeEmail: 'ইমেইল পরিবর্তন করুন',
     backToLogin: 'সাইন ইন করুন',

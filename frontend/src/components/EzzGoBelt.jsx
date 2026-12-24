@@ -4,6 +4,7 @@ import { useLanguage } from '../state/LanguageContext.jsx';
 import { createRoute, getGraphSnapshot } from '../services/route.service.js';
 import { getModeStates } from '../services/modes.service.js';
 import { getCondition } from '../services/condition.service.js';
+import { localNumber } from '../utils/format.js';
 import { modeLabel, tripLabel } from '../utils/modes.js';
 import { RouteNotices } from './RouteOptionsTable.jsx';
 import { LocationSearchField } from './LocationSearchField.jsx';
@@ -249,12 +250,12 @@ export function EzzGoBelt() {
                 <div style={{ display: 'flex', gap: 24, paddingBottom: 16 }}>
                   <div>
                     <span className="t-label" style={{ color: '#F4EFE3', opacity: 0.8, display: 'block', fontWeight: 500, fontSize: 11 }}>{t.total}</span>
-                    <span className="t-big" style={{ fontSize: 24, fontWeight: 600, color: '#F4EFE3' }}>{totalMinutes} {t.min}</span>
+                    <span className="t-big" style={{ fontSize: 24, fontWeight: 600, color: '#F4EFE3' }}>{localNumber(totalMinutes, lang)} {t.min}</span>
                   </div>
                   <div>
                     <span className="t-label" style={{ color: '#F4EFE3', opacity: 0.8, display: 'block', fontWeight: 500, fontSize: 11 }}>{t.fare}</span>
                     <span className="t-big" style={{ fontSize: totalFare === null ? 15 : 24, fontWeight: 600, color: '#F4EFE3' }}>
-                      {totalFare === null ? t.fareVaries : `৳${totalFare}`}
+                      {totalFare === null ? t.fareVaries : `৳${localNumber(totalFare, lang)}`}
                     </span>
                   </div>
                 </div>
@@ -281,7 +282,7 @@ export function EzzGoBelt() {
                         <button
                           type="button"
                           onClick={() => setSelectedLegIndex(index)}
-                          aria-label={`${lang === 'bn' ? segment.label.bn : segment.label.en} — ${segment.min} ${t.min}`}
+                          aria-label={`${lang === 'bn' ? segment.label.bn : segment.label.en} — ${localNumber(segment.min, lang)} ${t.min}`}
                           style={{
                             width: '100%',
                             height: 40,
@@ -310,8 +311,8 @@ export function EzzGoBelt() {
                   <div className="panel" style={{ padding: '14px 16px', borderRadius: 8 }}>
                     <div className="t-place" style={{ fontWeight: 500, fontSize: 16 }}>{lang === 'bn' ? selectedLeg.label.bn : selectedLeg.label.en}</div>
                     <div className="t-body" style={{ marginTop: 4, fontWeight: 400, fontSize: 13.5 }}>
-                      {modeLabel(selectedLeg.mode, lang)} · {selectedLeg.min} {t.min}
-                      {selectedLeg.fare > 0 ? ` · ৳${selectedLeg.fare}` : ''}
+                      {modeLabel(selectedLeg.mode, lang)} · {localNumber(selectedLeg.min, lang)} {t.min}
+                      {selectedLeg.fare > 0 ? ` · ৳${localNumber(selectedLeg.fare, lang)}` : ''}
                     </div>
                     {selectedLegState ? (
                       <div className="t-body" style={{ marginTop: 4, color: slotColour(selectedLeg.mode, selectedLegState.state), fontWeight: 500, fontSize: 13 }}>

@@ -94,3 +94,23 @@ test('rankRoutesByPreference handles empty and single item lists gracefully', ()
 	assert.equal(single[0].isRecommended, true);
 	assert.equal(single[0].rank, 1);
 });
+
+test('Bangla texts carry no Latin digits, whatever the traveller prefers', () => {
+	const options = [
+		{ id: 'a', p50: 37, p90: 46, fare: 25, segments: [{ mode: 'rickshaw', min: 4, fare: 5 }, { mode: 'metro', min: 32, fare: 20 }, { mode: 'walk', min: 1, fare: 0 }] },
+		{ id: 'b', p50: 63, p90: 104, fare: 35, segments: [{ mode: 'bus', min: 63, fare: 35 }] }
+	];
+
+	for (const preference of Object.values(PREFERENCES)) {
+		for (const option of rankRoutesByPreference(options, preference)) {
+			const texts = [...option.tags, option.recommendationReason].filter(Boolean);
+			for (const text of texts) {
+				assert.doesNotMatch(text.bn, /[0-9]/);
+			}
+		}
+	}
+
+	const [fastest] = rankRoutesByPreference(options, PREFERENCES.FASTEST);
+	assert.match(fastest.recommendationReason.bn, /৩৭/);
+	assert.match(fastest.recommendationReason.en, /37/);
+});

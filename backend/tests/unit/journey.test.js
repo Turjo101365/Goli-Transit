@@ -37,6 +37,8 @@ test('a clearly faster metro during service hours raises an alert', async () => 
 	assert.equal(result.shouldAlert, true);
 	assert.equal(result.bestSwitch.atNode, 'near');
 	assert.equal(result.bestSwitch.fare, 60);
+	assert.match(result.reason.en, /[0-9] min/);
+	assert.doesNotMatch(result.reason.bn, /[0-9]/);
 });
 
 test('nobody is sent off the bus to a station that is closed to ticket buyers', async () => {

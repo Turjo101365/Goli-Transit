@@ -2,6 +2,7 @@ import { ensureGraphCache } from '../cache/graph.cache.js';
 import { getCondition } from './weatherService.js';
 import { getModeState, combineCondition } from '../core/modeMatrix.js';
 import { metroPath, nodeCoords } from '../core/algorithms/metroPath.js';
+import { toBanglaDigits } from '../utils/banglaDigits.js';
 import { distance } from '../utils/distance.js';
 import { config } from '../constants/config.js';
 import { createHttpError } from '../utils/http-error.js';
@@ -218,7 +219,7 @@ export async function evaluateJourney({ userId, currentMode, lat, lng, destinati
 		const label = best.candidate.node.metadata?.nameBn || best.candidate.nodeId;
 		const labelEn = best.candidate.node.metadata?.nameEn || best.candidate.nodeId;
 		reason = {
-			bn: `${label} নেমে সুইচ করুন — ${minutesSaved} মিনিট বাঁচবে`,
+			bn: `${label} নেমে সুইচ করুন — ${toBanglaDigits(minutesSaved)} মিনিট বাঁচবে`,
 			en: `Switch at ${labelEn} — saves ${minutesSaved} min`
 		};
 	}
