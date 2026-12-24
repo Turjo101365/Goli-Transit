@@ -6,7 +6,6 @@ import { getCondition } from '../services/condition.service.js';
 import { formatTime } from '../utils/format.js';
 import { nearestStation } from '../utils/geo.js';
 import { RouteOptionsTable } from './RouteOptionsTable.jsx';
-import { LocationSearchField } from './LocationSearchField.jsx';
 import { useLanguage } from '../state/LanguageContext.jsx';
 import { useTheme } from '../state/ThemeContext.jsx';
 import { useTrip } from '../state/TripContext.jsx';
@@ -17,6 +16,7 @@ import { FitBoundsHandler, MapClickHandler } from './map/MapHandlers.jsx';
 import { reverseGeocode } from '../services/geocode.service.js';
 import { PREFERENCE_OPTIONS, TRANSPORT_MODES } from './map/options.js';
 import { WeatherNow } from './map/WeatherNow.jsx';
+import { EndpointFields } from './map/EndpointFields.jsx';
 
 const ACCESS_WALK_LIMIT_KM = 0.9; export function EzzGoMap() {
 	const { lang } = useLanguage();
@@ -402,51 +402,15 @@ const ACCESS_WALK_LIMIT_KM = 0.9; export function EzzGoMap() {
 				<div className="rule-double" style={{ margin: '16px 0' }} />
 
 				<div className="map-grid">
-				<div className="map-grid-endpoints">
-				{['A', 'B'].map((endpointId) => {
-					const endpoint = endpoints[endpointId];
-					const isArmed = armed === endpointId;
-
-					return (
-						<div key={endpointId} className="rule-hair" style={{ padding: '10px 0' }}>
-							<LocationSearchField
-								label={
-									<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-										<span
-											style={{
-												width: 8,
-												height: 8,
-												borderRadius: '50%',
-												background: endpointId === 'A' ? 'var(--cream)' : 'var(--stamp)',
-												flexShrink: 0
-											}}
-										/>
-										{t(endpointId === 'A' ? 'কোথা থেকে' : 'কোথায়', endpointId === 'A' ? 'From' : 'To', lang)}
-									</span>
-								}
-								placeholder={t('জায়গার নাম লিখুন', 'Type a place name', lang)}
-								stations={stations}
-								value={endpoint}
-								onSelect={(point) => resolveEndpoint(endpointId, { lat: point.lat, lng: point.lng }, point.label, { nodeId: point.nodeId || null })}
-								onFocus={() => setArmed(endpointId)}
-								lang={lang}
-							/>
-							{endpoint && endpoint.accessMode === 'rickshaw' ? (
-								<div className="t-label" style={{ color: 'var(--stamp)', marginTop: 4 }}>
-									{t('৯০০ মিটারের বেশি — রিকশা', '>900m — rickshaw access', lang)}
-								</div>
-							) : null}
-							{isArmed ? (
-								<p className="t-label" style={{ marginTop: 6 }}>
-									{t('অথবা ম্যাপে ট্যাপ করুন', 'or tap the map', lang)}
-								</p>
-							) : null}
-						</div>
-					);
-				})}
-
-				{stationsError ? <p className="t-body" style={{ color: 'var(--stamp)' }}>{stationsError}</p> : null}
-				</div>
+				<EndpointFields
+					armed={armed}
+					endpoints={endpoints}
+					lang={lang}
+					resolveEndpoint={resolveEndpoint}
+					setArmed={setArmed}
+					stations={stations}
+					stationsError={stationsError}
+				/>
 
 				<div className="map-grid-map">
 				<div className="rule-solid" />
