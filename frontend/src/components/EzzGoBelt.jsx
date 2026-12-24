@@ -5,6 +5,7 @@ import { createRoute, getGraphSnapshot } from '../services/route.service.js';
 import { getModeStates } from '../services/modes.service.js';
 import { getCondition } from '../services/condition.service.js';
 import { modeLabel } from '../utils/modes.js';
+import { RouteNotices } from './RouteOptionsTable.jsx';
 import { LocationSearchField } from './LocationSearchField.jsx';
 import { useTrip } from '../state/TripContext.jsx';
 
@@ -58,6 +59,7 @@ export function EzzGoBelt() {
 
   const [condition, setCondition] = useState('clear');
   const [options, setOptions] = useState([]);
+  const [notices, setNotices] = useState([]);
   const [modeStates, setModeStates] = useState({});
   const [selectedOptionId, setSelectedOptionId] = useState('metro');
   const [selectedLegIndex, setSelectedLegIndex] = useState(0);
@@ -121,6 +123,7 @@ export function EzzGoBelt() {
 
         const nextOptions = routeResult.options || [];
         setOptions(nextOptions);
+        setNotices(routeResult.notices || []);
         setModeStates(Object.fromEntries((modesResult.modes || []).map((entry) => [entry.mode, entry])));
         setSelectedLegIndex(0);
         setSelectedOptionId((current) =>
@@ -207,6 +210,7 @@ export function EzzGoBelt() {
           <p className="t-body" style={{ color: 'var(--stamp)', fontWeight: 400 }}>{error}</p>
         ) : (
           <>
+            <RouteNotices notices={notices} lang={lang} />
             {/* Hero plate with original styling & high-contrast clean text */}
             <section style={{ position: 'relative', overflow: 'hidden', background: ORIGIN_AREA.a, border: '2px solid rgba(255,255,255,0.2)', borderRadius: 10, padding: '20px 22px 0', color: '#F4EFE3' }}>
               <div style={{ position: 'absolute', right: -10, top: -4, width: 140, color: '#F4EFE3', opacity: 0.16, pointerEvents: 'none' }}>

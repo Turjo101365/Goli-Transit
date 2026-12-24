@@ -4,7 +4,7 @@ import { createRoute, getGraphSnapshot, simulateRoute } from '../services/route.
 import { getCondition } from '../services/condition.service.js';
 import { formatTime } from '../utils/format.js';
 import { nearestStation } from '../utils/geo.js';
-import { RouteOptionsTable } from './RouteOptionsTable.jsx';
+import { RouteNotices, RouteOptionsTable } from './RouteOptionsTable.jsx';
 import { useLanguage } from '../state/LanguageContext.jsx';
 import { useTheme } from '../state/ThemeContext.jsx';
 import { useTrip } from '../state/TripContext.jsx';
@@ -46,7 +46,9 @@ const ACCESS_WALK_LIMIT_KM = 0.9; export function EzzGoMap() {
 	const [preference, setPreference] = useState('fastest');
 	const [allowedModes, setAllowedModes] = useState(['metro', 'bus', 'rickshaw', 'cng', 'walk']);
 	const [routeOptions, setRouteOptions] = useState([]);
+	const [routeNotices, setRouteNotices] = useState([]);
 	const [routeError, setRouteError] = useState(null);
+	const loadedTripRef = useRef(null);
 	const [routeLoading, setRouteLoading] = useState(false);
 	const [selectedOptionId, setSelectedOptionId] = useState('metro');
 	const [arriveByOptions] = useState(() => buildArriveByOptions(new Date()));
@@ -125,16 +127,25 @@ const ACCESS_WALK_LIMIT_KM = 0.9; export function EzzGoMap() {
 	const originPoint = endpoints.A;
 	const destinationPoint = endpoints.B;
 
-	// Fresh /route request every time endpoints, preference, or allowed modes change
+	const arriveBy = arriveByOptions[arriveByIndex];
+
+	// Fresh /route request every time endpoints, preference, allowed modes or
+	// the arrival time change. A new arrival time for the same trip keeps the
+	// options on screen while it loads, and the picked one selected unless
+	// not everybody can make that trip any more (it now carries a notice).
 	useEffect(() => {
 		if (!originPoint || !destinationPoint) {
+			loadedTripRef.current = null;
 			setRouteOptions([]);
+			setRouteNotices([]);
 			setRouteError(null);
 			return undefined;
 		}
 
 		let cancelled = false;
-		setRouteLoading(true);
+		const trip = JSON.stringify([originPoint.lat, originPoint.lng, destinationPoint.lat, destinationPoint.lng, preference, allowedModes]);
+		const sameTrip = loadedTripRef.current === trip;
+		setRouteLoading(!sameTrip);
 		setRouteError(null);
 
 		createRoute({
@@ -145,7 +156,8 @@ const ACCESS_WALK_LIMIT_KM = 0.9; export function EzzGoMap() {
 			originLabel: originPoint.label,
 			destinationLabel: destinationPoint.label,
 			preference,
-			allowedModes
+			allowedModes,
+			arriveBy: arriveBy.toISOString()
 		})
 			.then((result) => {
 				if (cancelled) {
@@ -153,10 +165,14 @@ const ACCESS_WALK_LIMIT_KM = 0.9; export function EzzGoMap() {
 				}
 
 				const nextOptions = result.options || [];
+				loadedTripRef.current = trip;
 				setRouteOptions(nextOptions);
+				setRouteNotices(result.notices || []);
 				// Automatically select the top recommended option
 				if (nextOptions.length > 0) {
-					setSelectedOptionId(nextOptions[0]?.id);
+					setSelectedOptionId((current) =>
+						sameTrip && nextOptions.some((option) => option.id === current && !option.notice) ? current : nextOptions[0].id
+					);
 				}
 			})
 			.catch((err) => {
@@ -174,7 +190,7 @@ const ACCESS_WALK_LIMIT_KM = 0.9; export function EzzGoMap() {
 			cancelled = true;
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [originPoint?.lat, originPoint?.lng, destinationPoint?.lat, destinationPoint?.lng, preference, allowedModes]);
+	}, [originPoint?.lat, originPoint?.lng, destinationPoint?.lat, destinationPoint?.lng, preference, allowedModes, arriveBy]);
 
 	// A stale simulation trace from a previous origin/destination shouldn't
 	// keep animating (or keep claiming to be "done") once the query changes.
@@ -375,7 +391,6 @@ const ACCESS_WALK_LIMIT_KM = 0.9; export function EzzGoMap() {
 		return map;
 	}, [simulation, simStep, simDone]);
 
-	const arriveBy = arriveByOptions[arriveByIndex];
 	const departureDate = useMemo(() => {
 		if (!selectedOption) {
 			return null;
@@ -473,6 +488,10 @@ const ACCESS_WALK_LIMIT_KM = 0.9; export function EzzGoMap() {
 					setPreference={setPreference}
 					toggleAllowedMode={toggleAllowedMode}
 				/>
+
+				{originPoint && destinationPoint && !routeLoading ? (
+					<RouteNotices notices={routeNotices} lang={lang} />
+				) : null}
 
 				{!originPoint || !destinationPoint ? (
 					<p className="t-body" style={{ color: 'var(--c70)' }}>

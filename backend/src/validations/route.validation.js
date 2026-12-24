@@ -11,5 +11,7 @@ export const routeValidation = z.object({
 	originLabel: z.string().optional(),
 	destinationLabel: z.string().optional(),
 	preference: z.enum(['fastest', 'comfortable', 'family', 'fast_comfortable', 'cheapest']).optional().default('fastest'),
+	// When the traveller has to be there. Without it the trip starts now.
+	arriveBy: z.string().datetime({ offset: true }).optional(),
 	allowedModes: z.array(z.enum(['walk', 'metro', 'bus', 'rickshaw', 'bike', 'cng'])).optional()
 });

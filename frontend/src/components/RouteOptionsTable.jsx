@@ -107,6 +107,15 @@ function OptionMeasure({ p50, p90, isUnreliable, lang }) {
 	);
 }
 
+// Why a kind of trip is missing from the list, e.g. metro closed for the night.
+export function RouteNotices({ notices = [], lang = 'bn' }) {
+	return notices.map((notice) => (
+		<p key={notice.en} className="t-body" role="status" style={{ margin: '0 0 12px', paddingLeft: 10, borderLeft: '3px solid var(--metro)', color: 'var(--c70)' }}>
+			{t('মেট্রো দেখানো হয়নি', 'Metro not shown', lang)}: {t(notice.bn, notice.en, lang)}
+		</p>
+	));
+}
+
 export function RouteOptionsTable({ options, lang = 'bn', punchedId, onPunch, recommendationReason }) {
 	return (
 		<div>
@@ -159,6 +168,12 @@ export function RouteOptionsTable({ options, lang = 'bn', punchedId, onPunch, re
 								{option.fare === null ? t('পরিবর্তনশীল', 'Varies', lang) : `৳${num(option.fare, lang)}`}
 							</span>
 						</div>
+
+						{option.notice ? (
+							<p className="t-body" style={{ margin: '4px 0 0 36px', color: 'var(--stamp)' }}>
+								{t(option.notice.bn, option.notice.en, lang)}
+							</p>
+						) : null}
 
 						<div style={{ display: 'grid', gridTemplateColumns: GRID_TEMPLATE, gap: 10 }}>
 							<OptionMeasure p50={option.p50} p90={option.p90} isUnreliable={isUnreliable} lang={lang} />

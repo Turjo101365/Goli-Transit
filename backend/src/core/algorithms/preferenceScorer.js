@@ -257,7 +257,8 @@ export function rankRoutesByPreference(options = [], preference = PREFERENCES.FA
 		};
 	});
 
-	evaluated.sort((a, b) => a.preferenceScore - b.preferenceScore);
+	// A trip not everybody can make (it carries a notice) comes after all others.
+	evaluated.sort((a, b) => Number(Boolean(a.notice)) - Number(Boolean(b.notice)) || a.preferenceScore - b.preferenceScore);
 
 	return evaluated.map((option, index) => {
 		const isTop = index === 0;
