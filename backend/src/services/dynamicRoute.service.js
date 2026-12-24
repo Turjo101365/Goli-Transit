@@ -28,6 +28,12 @@ const ACCESS_LABEL = {
 	bus: { bn: 'বাসে স্টেশনে', en: 'Bus to station' }
 };
 
+const EGRESS_LABEL = {
+	walk: { bn: 'হেঁটে গন্তব্যে', en: 'Walk to destination' },
+	rickshaw: { bn: 'রিকশায় গন্তব্যে', en: 'Rickshaw to destination' },
+	bus: { bn: 'বাসে গন্তব্যে', en: 'Bus to destination' }
+};
+
 const DIRECT_LABEL = {
 	bus: { bn: 'বাসে সরাসরি', en: 'Direct by Bus' },
 	cng: { bn: 'সিএনজিতে সরাসরি', en: 'Direct by CNG' },
@@ -83,11 +89,12 @@ async function buildMetroVariant(graph, origin, destination, fromMode, toMode, v
 		return null;
 	}
 
-	const fromAccessMin = accessMinutes(fromStation.km, fromMode) + (fromMode === 'bus' ? MODE_WAIT_MINUTES.bus : fromMode === 'rickshaw' ? 2 : 0);
-	const toAccessMin = accessMinutes(toStation.km, toMode);
-	const rideMin = path.minutes + MODE_WAIT_MINUTES.metro;
+	// Rounded leg by leg, so that the legs on screen add up to the total.
+	const fromAccessMin = Math.round(accessMinutes(fromStation.km, fromMode) + (fromMode === 'bus' ? MODE_WAIT_MINUTES.bus : fromMode === 'rickshaw' ? 2 : 0));
+	const toAccessMin = Math.round(accessMinutes(toStation.km, toMode));
+	const rideMin = Math.round(path.minutes + MODE_WAIT_MINUTES.metro);
 
-	const p50 = Math.round(fromAccessMin + rideMin + toAccessMin);
+	const p50 = fromAccessMin + rideMin + toAccessMin;
 
 	const metroPts = [[fromStation.coords.lat, fromStation.coords.lng]];
 	for (const edge of path.edges) {
@@ -138,23 +145,23 @@ async function buildMetroVariant(graph, origin, destination, fromMode, toMode, v
 		segments: [
 			{
 				mode: fromMode,
-				min: Math.round(fromAccessMin),
+				min: fromAccessMin,
 				fare: fromAccessFare,
 				label: ACCESS_LABEL[fromMode] || { bn: `${fromMode}-এ স্টেশনে`, en: `${fromMode} to station` },
 				pts: fromAccessOsrm?.geometry || [[origin.lat, origin.lng], [fromStation.coords.lat, fromStation.coords.lng]]
 			},
 			{
 				mode: 'metro',
-				min: Math.round(rideMin),
+				min: rideMin,
 				fare: metroLegFare,
 				label: { bn: 'মেট্রোতে গন্তব্যের স্টেশনে', en: 'Metro to destination station' },
 				pts: metroPts
 			},
 			{
 				mode: toMode,
-				min: Math.round(toAccessMin),
+				min: toAccessMin,
 				fare: toAccessFare,
-				label: ACCESS_LABEL[toMode] || { bn: `${toMode}-এ গন্তব্যে`, en: `${toMode} to destination` },
+				label: EGRESS_LABEL[toMode] || { bn: `${toMode}-এ গন্তব্যে`, en: `${toMode} to destination` },
 				pts: toAccessOsrm?.geometry || [[toStation.coords.lat, toStation.coords.lng], [destination.lat, destination.lng]]
 			}
 		]

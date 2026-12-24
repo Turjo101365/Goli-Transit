@@ -14,3 +14,11 @@ export function modeLabel(mode, lang) {
 	const meta = MODE_META[mode];
 	return meta ? meta[lang] : mode;
 }
+
+// What a trip is called: its vehicles in order ("Rickshaw + Metro"). Walking is
+// only named when the whole trip is on foot.
+export function tripLabel(segments, lang) {
+	const modes = [...new Set(segments.map((segment) => segment.mode))];
+	const vehicles = modes.filter((mode) => mode !== 'walk');
+	return (vehicles.length > 0 ? vehicles : modes).map((mode) => modeLabel(mode, lang)).join(' + ');
+}
