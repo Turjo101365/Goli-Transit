@@ -138,23 +138,29 @@ export async function evaluateJourney({ userId, currentMode, lat, lng, destinati
 	// Every seeded node is currently a metro station, so the only switch this
 	// can evaluate today is "get off and take the metro." Filtered by
 	// modeMatrix state 2 (e.g. metro closed for the night) regardless.
+	// The state that counts is the one at the moment the rider reaches the
+	// station, not the one now: it can close during the walk.
 	const switchMode = 'metro';
-	const switchState = getModeState(switchMode, condition, now);
 
 	let best = null;
-	if (switchState.state !== 2) {
-		for (const candidate of candidates) {
-			const path = metroPath(graph, candidate.nodeId, destinationNodeId);
-			if (!path) {
-				continue;
-			}
+	let closed = null;
+	for (const candidate of candidates) {
+		const path = metroPath(graph, candidate.nodeId, destinationNodeId);
+		if (!path) {
+			continue;
+		}
 
-			const transferTime = minutesForDistance(candidate.distFromUserKm, WALKING_SPEED_KMH);
-			const eta = transferTime + MODE_WAIT_MINUTES[switchMode] + path.minutes;
+		const transferTime = minutesForDistance(candidate.distFromUserKm, WALKING_SPEED_KMH);
+		const switchState = getModeState(switchMode, condition, new Date(now.getTime() + transferTime * 60_000));
+		if (switchState.state === 2) {
+			closed = switchState;
+			continue;
+		}
 
-			if (!best || eta < best.eta) {
-				best = { candidate, path, transferTime, eta };
-			}
+		const eta = transferTime + MODE_WAIT_MINUTES[switchMode] + path.minutes;
+
+		if (!best || eta < best.eta) {
+			best = { candidate, path, transferTime, eta, switchState };
 		}
 	}
 
@@ -194,10 +200,16 @@ export async function evaluateJourney({ userId, currentMode, lat, lng, destinati
 	let shouldAlert = false;
 	let reason;
 
-	if (!best) {
+	if (!best && closed) {
+		reason = closed.reason;
+	} else if (!best) {
 		reason = { bn: 'কাছাকাছি ভালো বিকল্প নেই', en: 'No good switch option nearby' };
 	} else if (minutesSaved < MIN_SAVING_MINUTES) {
 		reason = { bn: 'যথেষ্ট সময় বাঁচবে না', en: 'Not enough time saved to switch' };
+	} else if (best.switchState.state !== 0) {
+		// Some riders cannot get in (no ticket sales, pass holders only) and we
+		// do not know who holds a pass — a missed alert is the smaller mistake.
+		reason = best.switchState.reason;
 	} else if (!isCooledDown(userId, now)) {
 		reason = { bn: 'সম্প্রতি সতর্কতা পাঠানো হয়েছে', en: 'An alert was already sent recently' };
 	} else {
