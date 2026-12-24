@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { OAuth2Client } from 'google-auth-library';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomInt } from 'node:crypto';
 import { ensureDbAvailable } from '../config/db.js';
 import { env } from '../config/env.js';
 import { userRepository } from '../repositories/user.repository.js';
@@ -120,13 +120,12 @@ function findGuestUserById(id) {
 function createMemoryUser({ name, email, passwordHash, role = 'user', phone = null, avatarUrl = null, bio = null }) {
 	const id = `mem-${memoryUserSequence++}`;
 	const normEmail = normalizeEmail(email);
-	const userRole = (normEmail === 'turjo5892@gmail.com' || normEmail === 'turjo582@gmail.com' || normEmail === 'admin@ezzgo.com' || normEmail === 'demo@ezzgo.local') ? 'admin' : role;
 	const user = {
 		id,
 		name,
 		email: normEmail,
 		passwordHash,
-		role: userRole,
+		role,
 		status: 'active',
 		phone,
 		avatarUrl,
@@ -145,27 +144,12 @@ function findMemoryUserByEmail(email) {
 	if (memoryUsersByEmail.has(norm)) {
 		return memoryUsersByEmail.get(norm);
 	}
-	if (norm === 'turjo5892@gmail.com' || norm === 'turjo582@gmail.com') {
+	// Without a database the configured admin can still sign in; no account is built in.
+	if (env.ADMIN_EMAIL && env.ADMIN_PASSWORD && norm === env.ADMIN_EMAIL) {
 		return createMemoryUser({
-			name: 'Turjo (Admin)',
+			name: env.ADMIN_NAME,
 			email: norm,
-			passwordHash: hashPassword('Turjo1244'),
-			role: 'admin'
-		});
-	}
-	if (norm === 'admin@ezzgo.com') {
-		return createMemoryUser({
-			name: 'Super Admin',
-			email: norm,
-			passwordHash: hashPassword('Admin@123'),
-			role: 'admin'
-		});
-	}
-	if (norm === 'demo@ezzgo.local') {
-		return createMemoryUser({
-			name: 'Demo Commuter',
-			email: norm,
-			passwordHash: hashPassword('Demo1234'),
+			passwordHash: hashPassword(env.ADMIN_PASSWORD),
 			role: 'admin'
 		});
 	}
@@ -218,7 +202,7 @@ function secondsToMs(seconds) {
 function generateOtp() {
 	const lower = 10 ** (RESET_CODE_LENGTH - 1);
 	const upper = 10 ** RESET_CODE_LENGTH - 1;
-	return String(Math.floor(lower + Math.random() * (upper - lower)));
+	return String(randomInt(lower, upper + 1));
 }
 
 function generateResetToken() {

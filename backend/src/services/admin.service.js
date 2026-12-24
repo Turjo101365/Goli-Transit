@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { adminRepository } from '../repositories/admin.repository.js';
 import { createHttpError } from '../utils/http-error.js';
 import { graphCache } from '../cache/graph.cache.js';
@@ -15,7 +16,7 @@ export const adminService = {
     const existing = await adminRepository.getUserByEmail(email);
     let targetUser = null;
     let isExistingUser = false;
-    const generatedPassword = tempPassword || `Admin@${Math.floor(100000 + Math.random() * 900000)}`;
+    const generatedPassword = tempPassword || randomBytes(12).toString('base64url');
 
     if (existing) {
       isExistingUser = true;

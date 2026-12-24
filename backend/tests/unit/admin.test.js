@@ -1,10 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { closeDb } from '../../src/config/db.js';
+import { env } from '../../src/config/env.js';
 import { closeRedis } from '../../src/config/redis.js';
 import { adminRepository } from '../../src/repositories/admin.repository.js';
 import { authService } from '../../src/services/auth.service.js';
 import { adminService } from '../../src/services/admin.service.js';
+
+// These read or write real rows: run them with DB_ENABLED=true and a migrated database (CI does).
+const needsDb = { skip: env.DB_ENABLED ? false : 'needs a database (DB_ENABLED=true)' };
 
 test.after(async () => {
   await closeRedis().catch(() => {});
@@ -30,7 +34,7 @@ test('Admin Repository - listUsers and filters', async () => {
   assert.ok(result.total >= 0, 'Total should be a non-negative number');
 });
 
-test('Admin Repository - listNodes and listEdges', async () => {
+test('Admin Repository - listNodes and listEdges', needsDb, async () => {
   const nodes = await adminRepository.listNodes();
   assert.ok(Array.isArray(nodes), 'Nodes should be an array');
   assert.ok(nodes.length > 0, 'Should have nodes (e.g. MRT-6 stations)');
@@ -39,14 +43,14 @@ test('Admin Repository - listNodes and listEdges', async () => {
   assert.ok(Array.isArray(edges), 'Edges should be an array');
 });
 
-test('Admin Repository - getSettings and updateSetting', async () => {
+test('Admin Repository - getSettings and updateSetting', needsDb, async () => {
   const settings = await adminRepository.getSettings();
   assert.ok(settings.fare_rules, 'Should contain fare_rules');
   assert.ok(settings.alert_thresholds, 'Should contain alert_thresholds');
   assert.ok(settings.system_status, 'Should contain system_status');
 });
 
-test('Admin Authentication - Portal separation and role enforcement', async () => {
+test('Admin Authentication - Portal separation and role enforcement', needsDb, async () => {
   const dynamicAdminEmail = `admin_auth_test_${Date.now()}@example.com`;
   const dynamicAdminPass = 'AdminTest@123456';
   
@@ -117,7 +121,7 @@ test('Admin Repository - listSavedRoutes returns all commuter saved routes', asy
   }
 });
 
-test('Admin Service - inviteAdmin sends invitation and grants role', async () => {
+test('Admin Service - inviteAdmin sends invitation and grants role', needsDb, async () => {
   const adminUser = { id: 1, name: 'Super Admin', email: 'admin@ezzgo.local', role: 'admin' };
   const inviteEmail = `invite_test_${Date.now()}@example.com`;
   
@@ -137,7 +141,7 @@ test('Admin Service - inviteAdmin sends invitation and grants role', async () =>
   assert.ok(result.tempPassword, 'Temporary password should be generated for new user');
 });
 
-test('Admin Service - inviteAdmin works with empty/blank name and custom password', async () => {
+test('Admin Service - inviteAdmin works with empty/blank name and custom password', needsDb, async () => {
   const adminUser = { id: 1, name: 'Super Admin', email: 'admin@ezzgo.local', role: 'admin' };
   const inviteEmail = `invite_blank_name_${Date.now()}@example.com`;
   const customPassword = 'CustomStaff@Pass99';
