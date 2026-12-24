@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/Leaflet-maps-199900?logo=leaflet&logoColor=white" alt="Leaflet maps">
   <img src="https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white" alt="MySQL 8">
   <img src="https://img.shields.io/badge/Redis-cache-DC382D?logo=redis&logoColor=white" alt="Redis cache">
-  <img src="https://img.shields.io/badge/tests-86%20(81%20offline)-2ea44f" alt="86 tests, 81 pass offline">
+  <img src="https://img.shields.io/badge/tests-90%20(84%20offline)-2ea44f" alt="90 tests, 84 pass offline">
   <img src="https://img.shields.io/badge/site-live%20on%20Vercel-000000?logo=vercel&logoColor=white" alt="Site live on Vercel">
 </p>
 
@@ -122,7 +122,7 @@ flowchart LR
 | `backend/src/repositories/` | MySQL queries |
 | `backend/src/cache/` | Redis graph and route caches with in-memory fallback |
 | `backend/src/jobs/` | Graph refresh and anomaly clean-up jobs |
-| `backend/migrations/` | SQL migrations 001–008 (users, network, MRT-6 stations, observations, incidents, profiles) |
+| `backend/migrations/` | SQL migrations 001–007 (users, network, MRT-6 stations, observations, incidents, profiles) |
 | `backend/tests/` | Unit and integration tests (`node --test`) |
 | `frontend/src/pages/` | Home, route planner, profile, admin dashboard, auth pages |
 | `frontend/src/components/` | Map, hero, 3D belt, live journey |
@@ -177,11 +177,11 @@ The per-mode p90 ratios come from the one corridor with measured numbers (Mirpur
 
 ## Results
 
-Checked on 12 December 2026.
+Checked on 24 December 2026.
 
 | Check | Command | Result |
 |---|---|---|
-| Backend tests | `cd backend && npm test` | 86 tests: 81 pass offline; the 5 admin repository / service tests need a seeded MySQL database |
+| Backend tests | `cd backend && npm test` | 90 tests: 84 run offline; the other 6 need a migrated MySQL database (`DB_ENABLED=true`) and skip without one |
 | Live site | Open the Vercel URL | Home, map, live disruptions, metro belt and login load |
 
 ## Quick start

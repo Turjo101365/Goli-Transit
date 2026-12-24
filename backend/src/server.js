@@ -6,6 +6,7 @@ import { ensureGraphCache } from './cache/graph.cache.js';
 import { env } from './config/env.js';
 import { runMigrations } from '../migrations/runMigrations.js';
 import { hashPassword } from './utils/password.js';
+import { ensureConfiguredAdmin } from './services/adminBootstrap.service.js';
 
 const app = createApp();
 
@@ -36,6 +37,8 @@ async function bootstrap() {
           }
         );
       }
+
+      await ensureConfiguredAdmin();
     } catch (e) {
       console.warn('Database migration skipped', { message: e.message });
     }

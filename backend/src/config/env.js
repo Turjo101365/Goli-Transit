@@ -81,6 +81,9 @@ export const env = {
 	AUTH_JWT_ISSUER: process.env.AUTH_JWT_ISSUER || appName || 'ezz-go',
 	// OAuth client ID from Google Cloud Console — required for POST
 	// /auth/google to work. Must match the frontend's VITE_GOOGLE_CLIENT_ID.
+	ADMIN_EMAIL: String(process.env.ADMIN_EMAIL || '').trim().toLowerCase(),
+	ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || '',
+	ADMIN_NAME: process.env.ADMIN_NAME || 'Administrator',
 	GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || '',
 	RESET_TOKEN_TTL_MINUTES: toInt(process.env.RESET_TOKEN_TTL_MINUTES, 30),
 	RESET_CODE_TTL_MINUTES: toInt(process.env.RESET_CODE_TTL_MINUTES, 10),
