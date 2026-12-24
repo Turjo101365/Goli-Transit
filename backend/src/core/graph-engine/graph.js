@@ -61,6 +61,7 @@ export class Graph {
 				mode: edge.mode,
 				baseWeight: edge.baseWeight,
 				currentWeight: edge.currentWeight,
+				fareTaka: edge.fareTaka,
 				allowedVehicles: [...edge.allowedVehicles]
 			}))
 		};
