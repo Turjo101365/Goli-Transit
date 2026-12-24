@@ -13,11 +13,9 @@ import { useTrip } from '../state/TripContext.jsx';
 import { t, num, formatClock } from './map/text.js';
 import { DHAKA_CENTER, ESRI_URLS, COLOUR_BY_THEME, getModeLineStyle, pinIcon } from './map/mapStyle.js';
 import { WEATHER_CONDITION_LABEL, HEAT_CONDITION_LABEL, weatherSuggestion } from './map/weatherText.js';
+import { buildArriveByOptions } from './map/arriveBy.js';
 
-const ACCESS_WALK_LIMIT_KM = 0.9; // 900m — beyond this, access leg is labelled rickshaw, not walk
-const ARRIVE_BY_OFFSETS_MIN = [45, 90, 150];
-
-// Keeps the active route or picked endpoints in view whenever selection changes
+const ACCESS_WALK_LIMIT_KM = 0.9; // Keeps the active route or picked endpoints in view whenever selection changes
 function FitBoundsHandler({ selectedOption, originLat, originLng, destLat, destLng }) {
 	const map = useMap();
 
@@ -39,22 +37,6 @@ function FitBoundsHandler({ selectedOption, originLat, originLng, destLat, destL
 	}, [map, selectedOption?.id, originLat, originLng, destLat, destLng]);
 
 	return null;
-}
-
-// Arrive-by options relative to the moment this screen was opened, not a
-// fixed clock time — every visitor gets their own set. Rounds up to the
-// next 15-minute mark first so the times read clean (9:15, not 9:07).
-function buildArriveByOptions(referenceDate) {
-	const base = new Date(referenceDate);
-	base.setSeconds(0, 0);
-	const remainder = base.getMinutes() % 15;
-	base.setMinutes(base.getMinutes() + (15 - remainder));
-
-	return ARRIVE_BY_OFFSETS_MIN.map((offsetMinutes) => {
-		const date = new Date(base);
-		date.setMinutes(date.getMinutes() + offsetMinutes);
-		return date;
-	});
 }
 
 function MapClickHandler({ armed, onPick }) {
