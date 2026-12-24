@@ -4,7 +4,7 @@ import { useLanguage } from '../state/LanguageContext.jsx';
 import { createRoute, getGraphSnapshot } from '../services/route.service.js';
 import { getModeStates } from '../services/modes.service.js';
 import { getCondition } from '../services/condition.service.js';
-import { modeLabel } from '../utils/modes.js';
+import { modeLabel, tripLabel } from '../utils/modes.js';
 import { RouteNotices } from './RouteOptionsTable.jsx';
 import { LocationSearchField } from './LocationSearchField.jsx';
 import { useTrip } from '../state/TripContext.jsx';
@@ -16,15 +16,6 @@ const CONDITIONS = [
   { id: 'jam', bn: 'সামনে জ্যাম', en: 'Jam ahead' },
   { id: 'rain', bn: 'বৃষ্টি শুরু', en: 'Rain starting' }
 ];
-
-const OPTION_LABELS = {
-  metro: { bn: 'মেট্রো', en: 'Metro' },
-  bike: { bn: 'বাইক', en: 'Bike' },
-  bus: { bn: 'বাস', en: 'Bus' },
-  cng: { bn: 'সিএনজি', en: 'CNG' },
-  rickshaw: { bn: 'রিকশা', en: 'Rickshaw' },
-  walk: { bn: 'হাঁটা', en: 'Walk' }
-};
 
 function slotColour(mode, state) {
   if (mode === 'walk') {
@@ -227,7 +218,6 @@ export function EzzGoBelt() {
               </p>
               <div style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
                 {options.map((option) => {
-                  const label = OPTION_LABELS[option.id] || { bn: option.id, en: option.id };
                   const isSelected = option.id === selectedOptionId;
 
                   return (
@@ -250,7 +240,7 @@ export function EzzGoBelt() {
                         fontSize: 13
                       }}
                     >
-                      {lang === 'bn' ? label.bn : label.en}
+                      {tripLabel(option.segments, lang)}
                     </button>
                   );
                 })}
@@ -291,7 +281,7 @@ export function EzzGoBelt() {
                         <button
                           type="button"
                           onClick={() => setSelectedLegIndex(index)}
-                          aria-label={`${segment.label.en} — ${segment.min} min`}
+                          aria-label={`${lang === 'bn' ? segment.label.bn : segment.label.en} — ${segment.min} ${t.min}`}
                           style={{
                             width: '100%',
                             height: 40,
@@ -332,7 +322,7 @@ export function EzzGoBelt() {
                 ) : null}
               </>
             ) : (
-              <p className="t-body" style={{ fontWeight: 400 }}>No options.</p>
+              <p className="t-body" style={{ fontWeight: 400 }}>{t.noOptions}</p>
             )}
           </>
         )}
@@ -351,13 +341,13 @@ const TEXT = {
   bn: {
     screenName: 'জ্যাম বেল্ট',
     onRoute: 'রুটের শুরু', total: 'মোট সময়', fare: 'ভাড়া', min: 'মিনিট',
-    belt: 'ধাপের বেল্ট', fareVaries: 'ভাড়া পরিবর্তনশীল',
+    belt: 'ধাপের বেল্ট', fareVaries: 'ভাড়া পরিবর্তনশীল', noOptions: 'কোনো রুট পাওয়া যায়নি',
     fromLabel: 'কোথা থেকে', toLabel: 'কোথায় যাবেন', searchPlaceholder: 'জায়গার নাম লিখুন', toWord: '→'
   },
   en: {
     screenName: 'Jam Belt',
     onRoute: 'Route starts at', total: 'Total', fare: 'Fare', min: 'min',
-    belt: 'Leg belt', fareVaries: 'Fare varies',
+    belt: 'Leg belt', fareVaries: 'Fare varies', noOptions: 'No route found',
     fromLabel: 'From', toLabel: 'To', searchPlaceholder: 'Type a place name', toWord: '→'
   }
 };

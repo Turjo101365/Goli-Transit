@@ -77,3 +77,21 @@ test('nothing is said about the metro to somebody who switched it off', async ()
 	const { notices } = await plan({ now: new Date('2026-08-31T17:30:00Z') }, { allowedModes: ['bus', 'walk'] });
 	assert.deepEqual(notices, []);
 });
+
+test('the last leg leads to the destination and the legs add up to the total', async () => {
+	// A spread of end points, so that the parts are rounded in every direction.
+	for (const step of [0.001, 0.0023, 0.0031, 0.0047, 0.0058, 0.0066]) {
+		const { options } = await plan(
+			{ now: new Date('2026-08-31T08:00:00Z') },
+			{ originLat: FROM.lat + step, destinationLng: TO.lng + step * 1.7 }
+		);
+		for (const option of options) {
+			assert.equal(option.segments.reduce((sum, segment) => sum + segment.min, 0), option.p50);
+		}
+		for (const option of options.filter(usesMetro)) {
+			assert.match(option.segments[0].label.en, /to station$/);
+			assert.match(option.segments.at(-1).label.en, /to destination$/);
+			assert.match(option.segments.at(-1).label.bn, /গন্তব্যে$/);
+		}
+	}
+});

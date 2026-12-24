@@ -1160,6 +1160,11 @@ body {
   border-color: var(--metro);
 }
 
+/* The time on an arrival chip has its own ink, which cannot be read on the fill */
+.chip[aria-pressed="true"] .t-num {
+  color: inherit;
+}
+
 /* Dark mode: active chip uses a softer glow instead of flat fill */
 :root[data-theme="dark"] .chip[aria-pressed="true"] {
   background: rgba(39, 185, 122, 0.18);
