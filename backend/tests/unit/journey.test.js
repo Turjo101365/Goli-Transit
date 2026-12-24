@@ -1,6 +1,7 @@
-import test, { beforeEach, afterEach } from 'node:test';
+import test, { after, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { graphCache } from '../../src/cache/graph.cache.js';
+import { closeDb } from '../../src/config/db.js';
 import { Graph } from '../../src/core/graph-engine/graph.js';
 import { evaluateJourney } from '../../src/services/journey.service.js';
 
@@ -20,6 +21,8 @@ beforeEach(() => {
 	globalThis.fetch = async () => ({ ok: true, json: async () => ({ current: { precipitation: 0 } }) });
 	rider += 1;
 });
+
+after(closeDb); // an open pool keeps the test process alive
 
 afterEach(() => {
 	graphCache.graph = null;
