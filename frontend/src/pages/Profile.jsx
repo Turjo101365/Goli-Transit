@@ -17,52 +17,10 @@ import { saveStoredSession, getStoredAuthToken } from '../services/auth.storage.
 import { useLanguage } from '../state/LanguageContext.jsx';
 import { useTheme } from '../state/ThemeContext.jsx';
 import { useTrip } from '../state/TripContext.jsx';
-import { toBanglaDigits } from '../utils/format.js';
+import { formatDate, formatTimeAgo, localNumber } from '../utils/format.js';
 import { ModeIcon } from '../components/ModeIcon.jsx';
 import { Loader } from '../components/UI/Loader.jsx';
 import '../styles/tokens.css';
-
-function num(val, lang) {
-  return lang === 'bn' ? toBanglaDigits(val) : String(val);
-}
-
-function formatDate(value, lang) {
-  if (!value) return lang === 'bn' ? 'তথ্য নেই' : 'Not available';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return String(value);
-
-  const day = date.getDate();
-  const year = date.getFullYear();
-  const monthNamesBn = [
-    'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
-    'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
-  ];
-  const monthNamesEn = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-  ];
-
-  if (lang === 'bn') {
-    return `${toBanglaDigits(day)} ${monthNamesBn[date.getMonth()]} ${toBanglaDigits(year)}`;
-  }
-  return `${day} ${monthNamesEn[date.getMonth()]} ${year}`;
-}
-
-function formatTimeAgo(dateString, lang) {
-  if (!dateString) return '';
-  const date = new Date(dateString);
-  const now = new Date();
-  const diffMs = now - date;
-  const diffMins = Math.floor(diffMs / 60000);
-  const diffHours = Math.floor(diffMs / 3600000);
-  const diffDays = Math.floor(diffMs / 86400000);
-
-  if (diffMins < 1) return lang === 'bn' ? 'এইমাত্র' : 'Just now';
-  if (diffMins < 60) return lang === 'bn' ? `${toBanglaDigits(diffMins)} মিনিট আগে` : `${diffMins} min ago`;
-  if (diffHours < 24) return lang === 'bn' ? `${toBanglaDigits(diffHours)} ঘণ্টা আগে` : `${diffHours} hours ago`;
-  if (diffDays < 7) return lang === 'bn' ? `${toBanglaDigits(diffDays)} দিন আগে` : `${diffDays} days ago`;
-  return formatDate(dateString, lang);
-}
 
 // All 16 authentic MRT-6 stations in Dhaka
 const MRT6_STATIONS = [
@@ -942,7 +900,7 @@ export function Profile({ user, onUpdateUser, onLogout }) {
                 <span className="profile-stat-label">{lang === 'bn' ? 'মোট ট্রিপ' : 'Total Trips'}</span>
                 <div className="profile-stat-icon-wrap" style={{ color: 'var(--metro)' }}>🚇</div>
               </div>
-              <div className="profile-stat-num">{num(stats.totalTrips || trips.length || 0, lang)}</div>
+              <div className="profile-stat-num">{localNumber(stats.totalTrips || trips.length || 0, lang)}</div>
               <span className="profile-stat-subtext">{lang === 'bn' ? 'সম্পন্ন জার্নি' : 'Completed Journeys'}</span>
             </div>
 
@@ -952,7 +910,7 @@ export function Profile({ user, onUpdateUser, onLogout }) {
                 <div className="profile-stat-icon-wrap" style={{ color: 'var(--mode-rickshaw)' }}>📏</div>
               </div>
               <div className="profile-stat-num">
-                {num(stats.totalDistance || 0, lang)} <span style={{ fontSize: 13, color: 'var(--c70)' }}>{lang === 'bn' ? 'কিমি' : 'km'}</span>
+                {localNumber(stats.totalDistance || 0, lang)} <span style={{ fontSize: 13, color: 'var(--c70)' }}>{lang === 'bn' ? 'কিমি' : 'km'}</span>
               </div>
               <span className="profile-stat-subtext">{lang === 'bn' ? 'অতিক্রম করা পথ' : 'Distance in Transit'}</span>
             </div>
@@ -963,7 +921,7 @@ export function Profile({ user, onUpdateUser, onLogout }) {
                 <div className="profile-stat-icon-wrap" style={{ color: 'var(--stamp)' }}>⏱️</div>
               </div>
               <div className="profile-stat-num">
-                {num(stats.totalMinutes || 0, lang)} <span style={{ fontSize: 13, color: 'var(--c70)' }}>{lang === 'bn' ? 'মিনিট' : 'mins'}</span>
+                {localNumber(stats.totalMinutes || 0, lang)} <span style={{ fontSize: 13, color: 'var(--c70)' }}>{lang === 'bn' ? 'মিনিট' : 'mins'}</span>
               </div>
               <span className="profile-stat-subtext">{lang === 'bn' ? 'রাস্তায় অতিবাহিত' : 'Time Saved & Traveled'}</span>
             </div>
@@ -974,7 +932,7 @@ export function Profile({ user, onUpdateUser, onLogout }) {
                 <div className="profile-stat-icon-wrap" style={{ color: 'var(--mode-bike)' }}>🔖</div>
               </div>
               <div className="profile-stat-num">
-                {num(savedRoutes.length + favoriteStops.length, lang)}
+                {localNumber(savedRoutes.length + favoriteStops.length, lang)}
               </div>
               <span className="profile-stat-subtext">{lang === 'bn' ? 'রুট ও পিন করা স্টপ' : 'Routes & Pinned Stops'}</span>
             </div>
@@ -992,7 +950,7 @@ export function Profile({ user, onUpdateUser, onLogout }) {
               onClick={() => setActiveTab('routes')}
             >
               <span>🛣️ {lang === 'bn' ? 'সংরক্ষিত রুট' : 'Saved Routes'}</span>
-              <span className="profile-tab-badge">{num(savedRoutes.length, lang)}</span>
+              <span className="profile-tab-badge">{localNumber(savedRoutes.length, lang)}</span>
             </button>
 
             <button
@@ -1003,7 +961,7 @@ export function Profile({ user, onUpdateUser, onLogout }) {
               onClick={() => setActiveTab('stops')}
             >
               <span>📍 {lang === 'bn' ? 'পছন্দের স্টেশন' : 'Favorite Stops'}</span>
-              <span className="profile-tab-badge">{num(favoriteStops.length, lang)}</span>
+              <span className="profile-tab-badge">{localNumber(favoriteStops.length, lang)}</span>
             </button>
 
             <button
@@ -1014,7 +972,7 @@ export function Profile({ user, onUpdateUser, onLogout }) {
               onClick={() => setActiveTab('trips')}
             >
               <span>🕒 {lang === 'bn' ? 'ভ্রমণ ইতিহাস' : 'Trip History'}</span>
-              <span className="profile-tab-badge">{num(trips.length, lang)}</span>
+              <span className="profile-tab-badge">{localNumber(trips.length, lang)}</span>
             </button>
 
             <button
@@ -1171,7 +1129,7 @@ export function Profile({ user, onUpdateUser, onLogout }) {
                           <span>{route.toLocation}</span>
                           {route.durationMinutes ? (
                             <span className="profile-trip-pill" style={{ marginLeft: 6 }}>
-                              ~{num(route.durationMinutes, lang)} {lang === 'bn' ? 'মিনিট' : 'mins'}
+                              ~{localNumber(route.durationMinutes, lang)} {lang === 'bn' ? 'মিনিট' : 'mins'}
                             </span>
                           ) : null}
                         </div>
@@ -1510,12 +1468,12 @@ export function Profile({ user, onUpdateUser, onLogout }) {
                         <div className="profile-trip-meta">
                           {trip.distanceKm ? (
                             <span className="profile-trip-pill">
-                              📏 {num(trip.distanceKm, lang)} {lang === 'bn' ? 'কিমি' : 'km'}
+                              📏 {localNumber(trip.distanceKm, lang)} {lang === 'bn' ? 'কিমি' : 'km'}
                             </span>
                           ) : null}
                           {trip.durationMinutes ? (
                             <span className="profile-trip-pill">
-                              ⏱️ {num(trip.durationMinutes, lang)} {lang === 'bn' ? 'মিনিট' : 'mins'}
+                              ⏱️ {localNumber(trip.durationMinutes, lang)} {lang === 'bn' ? 'মিনিট' : 'mins'}
                             </span>
                           ) : null}
                           <span className="profile-tag profile-tag--verified">
