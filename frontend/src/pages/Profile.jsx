@@ -17,7 +17,6 @@ import { saveStoredSession, getStoredAuthToken } from '../services/auth.storage.
 import { useLanguage } from '../state/LanguageContext.jsx';
 import { useTheme } from '../state/ThemeContext.jsx';
 import { useTrip } from '../state/TripContext.jsx';
-import { localNumber } from '../utils/format.js';
 import { Loader } from '../components/UI/Loader.jsx';
 import '../styles/tokens.css';
 import { SavedRoutesTab } from '../components/profile/SavedRoutesTab.jsx';
@@ -31,6 +30,7 @@ import { TRANSIT_AVATAR_PRESETS } from '../data/avatarPresets.js';
 import { FavoriteStops } from '../components/profile/FavoriteStops.jsx';
 import { AvatarPicker } from '../components/profile/AvatarPicker.jsx';
 import { TravelMetrics } from '../components/profile/TravelMetrics.jsx';
+import { ProfileTabs } from '../components/profile/ProfileTabs.jsx';
 
 export function Profile({ user, onUpdateUser, onLogout }) {
   const { lang, setLang } = useLanguage();
@@ -698,50 +698,14 @@ export function Profile({ user, onUpdateUser, onLogout }) {
 
         {/* 4. NAVIGATION TABS (Only for commuters/non-admin) */}
         {!isAdmin && (
-          <div className="profile-tabs-nav" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'routes'}
-              className={`profile-tab-btn ${activeTab === 'routes' ? 'profile-tab-btn--active' : ''}`}
-              onClick={() => setActiveTab('routes')}
-            >
-              <span>🛣️ {lang === 'bn' ? 'সংরক্ষিত রুট' : 'Saved Routes'}</span>
-              <span className="profile-tab-badge">{localNumber(savedRoutes.length, lang)}</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'stops'}
-              className={`profile-tab-btn ${activeTab === 'stops' ? 'profile-tab-btn--active' : ''}`}
-              onClick={() => setActiveTab('stops')}
-            >
-              <span>📍 {lang === 'bn' ? 'পছন্দের স্টেশন' : 'Favorite Stops'}</span>
-              <span className="profile-tab-badge">{localNumber(favoriteStops.length, lang)}</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'trips'}
-              className={`profile-tab-btn ${activeTab === 'trips' ? 'profile-tab-btn--active' : ''}`}
-              onClick={() => setActiveTab('trips')}
-            >
-              <span>🕒 {lang === 'bn' ? 'ভ্রমণ ইতিহাস' : 'Trip History'}</span>
-              <span className="profile-tab-badge">{localNumber(trips.length, lang)}</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'settings'}
-              className={`profile-tab-btn ${activeTab === 'settings' ? 'profile-tab-btn--active' : ''}`}
-              onClick={() => setActiveTab('settings')}
-            >
-              <span>⚙️ {lang === 'bn' ? 'সেটিংস ও নিরাপত্তা' : 'Settings & Security'}</span>
-            </button>
-          </div>
+          <ProfileTabs
+            activeTab={activeTab}
+            favoriteStops={favoriteStops}
+            lang={lang}
+            savedRoutes={savedRoutes}
+            setActiveTab={setActiveTab}
+            trips={trips}
+          />
         )}
 
         {/* 5. TAB PANELS */}
