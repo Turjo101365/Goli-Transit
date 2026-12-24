@@ -3,6 +3,7 @@ import { metroPath, nearestMetroStation } from '../core/algorithms/metroPath.js'
 import { fetchOsrmRoute } from './osrm.client.js';
 import { distance } from '../utils/distance.js';
 import { config } from '../constants/config.js';
+import { getModeState } from '../core/modeMatrix.js';
 import { rankRoutesByPreference, PREFERENCES } from '../core/algorithms/preferenceScorer.js';
 import {
 	getFareRules,
@@ -160,6 +161,38 @@ async function buildMetroVariant(graph, origin, destination, fromMode, toMode, v
 	};
 }
 
+// The metro as it is when this trip's traveller reaches the platform. With an
+// arrival time the trip starts p90 minutes before it (departure is always
+// chosen against p90), but never in the past.
+function metroStateFor(option, { now, arriveBy }) {
+	const latestStart = arriveBy ? new Date(arriveBy).getTime() - option.p90 * 60_000 : now.getTime();
+	const start = Math.max(now.getTime(), latestStart);
+	return getModeState('metro', 'clear', new Date(start + option.segments[0].min * 60_000));
+}
+
+// Leaves out metro trips that would find the station closed. Trips that only
+// some riders can make (pass holders, no ticket sales) stay, with the reason.
+function applyMetroHours(options, times) {
+	const open = [];
+	const notices = new Map();
+
+	for (const option of options) {
+		if (!option.segments.some((segment) => segment.mode === 'metro')) {
+			open.push(option);
+			continue;
+		}
+
+		const { state, reason } = metroStateFor(option, times);
+		if (state === 2) {
+			notices.set(reason.en, reason);
+		} else {
+			open.push(state === 0 ? option : { ...option, notice: reason });
+		}
+	}
+
+	return { open, notices: [...notices.values()] };
+}
+
 // Direct single-mode road route
 async function buildDirectOption(mode, origin, destination, fareRules) {
 	const osrm = await fetchOsrmRoute(mode, origin, destination);
@@ -205,7 +238,9 @@ export async function computeDynamicRouteOptions({
 	destinationLat,
 	destinationLng,
 	preference = PREFERENCES.FASTEST,
-	allowedModes = ['metro', 'bus', 'rickshaw', 'cng', 'walk']
+	allowedModes = ['metro', 'bus', 'rickshaw', 'cng', 'walk'],
+	arriveBy = null,
+	now = new Date()
 }) {
 	const [graph, fareRules] = await Promise.all([
 		ensureGraphCache(),
@@ -269,14 +304,15 @@ export async function computeDynamicRouteOptions({
 	}
 
 	const rawResults = await Promise.all(candidatePromises);
-	const rawOptions = rawResults.filter(Boolean);
+	const { open, notices } = applyMetroHours(rawResults.filter(Boolean), { now, arriveBy });
 
 	// 3. Rank options using the preference scoring layer
-	const rankedOptions = rankRoutesByPreference(rawOptions, preference);
+	const rankedOptions = rankRoutesByPreference(open, preference);
 
 	return {
 		preference,
-		options: rankedOptions
+		options: rankedOptions,
+		notices
 	};
 }
 
