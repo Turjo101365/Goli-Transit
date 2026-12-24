@@ -22,9 +22,7 @@ import { Loader } from '../components/UI/Loader.jsx';
 import '../styles/tokens.css';
 import { SavedRoutesTab } from '../components/profile/SavedRoutesTab.jsx';
 import { TripHistoryTab } from '../components/profile/TripHistoryTab.jsx';
-import { PersonalInfo } from '../components/profile/PersonalInfo.jsx';
-import { ChangePassword } from '../components/profile/ChangePassword.jsx';
-import { AppPreferences } from '../components/profile/AppPreferences.jsx';
+import { SettingsTab } from '../components/profile/SettingsTab.jsx';
 
 // All 16 authentic MRT-6 stations in Dhaka
 const MRT6_STATIONS = [
@@ -1176,80 +1174,36 @@ export function Profile({ user, onUpdateUser, onLogout }) {
 
         {/* TAB 4: SETTINGS & SECURITY */}
         {activeTab === 'settings' && (
-          <div className="profile-card">
-            <div className="profile-card-header">
-              <h2 className="profile-card-title">
-                ⚙️ {lang === 'bn' ? 'অ্যাকাউন্ট সেটিংস ও নিরাপত্তা' : 'Account Settings & Security'}
-              </h2>
-            </div>
-
-            <div className="profile-settings-grid">
-              {/* Personal Info Edit Block */}
-              <PersonalInfo
-                currentUser={currentUser}
-                editForm={editForm}
-                handleSaveProfile={handleSaveProfile}
-                isEditing={isEditing}
-                isGoogle={isGoogle}
-                isUpdating={isUpdating}
-                lang={lang}
-                setAvatarModalOpen={setAvatarModalOpen}
-                setEditForm={setEditForm}
-                setIsEditing={setIsEditing}
-              />
-
-              {/* Change Password Block */}
-              <ChangePassword
-                currentUser={currentUser}
-                handleChangePasswordSubmit={handleChangePasswordSubmit}
-                isChangingPassword={isChangingPassword}
-                isGuest={isGuest}
-                lang={lang}
-                navigate={navigate}
-                passwordError={passwordError}
-                passwordForm={passwordForm}
-                passwordMessage={passwordMessage}
-                setPasswordForm={setPasswordForm}
-                setShowConfirmPassword={setShowConfirmPassword}
-                setShowCurrentPassword={setShowCurrentPassword}
-                setShowNewPassword={setShowNewPassword}
-                showConfirmPassword={showConfirmPassword}
-                showCurrentPassword={showCurrentPassword}
-                showNewPassword={showNewPassword}
-              />
-
-              {/* App Preferences (Theme & Language) */}
-              <AppPreferences lang={lang} setLang={setLang} setTheme={setTheme} theme={theme} />
-
-              {/* Danger Zone: Account Deletion */}
-              <div className="profile-settings-block">
-                <h3 className="profile-settings-title" style={{ color: 'var(--stamp)' }}>
-                  ⚠️ {lang === 'bn' ? 'অ্যাকাউন্ট অপশন ও ডিলিট' : 'Account Actions & Danger Zone'}
-                </h3>
-
-                <div className="danger-zone-card">
-                  <div>
-                    <h4 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--cream)' }}>
-                      {lang === 'bn' ? 'অ্যাকাউন্ট স্থায়ীভাবে মুছে ফেলুন' : 'Permanently Delete Account'}
-                    </h4>
-                    <p style={{ margin: '4px 0 0', fontSize: 12.5, color: 'var(--c70)' }}>
-                      {lang === 'bn'
-                        ? 'এটি আপনার ট্রিপ হিস্ট্রি, সেভ করা রুট ও সব ডেটা ডাটাবেজ থেকে চিরতরে মুছে ফেলবে।'
-                        : 'This permanently wipes your trips, saved routes, and database record.'}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="btn-danger"
-                    onClick={() => setDeleteModalOpen(true)}
-                  >
-                    🗑️ {lang === 'bn' ? 'অ্যাকাউন্ট ডিলিট' : 'Delete Account'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <SettingsTab
+            currentUser={currentUser}
+            editForm={editForm}
+            handleChangePasswordSubmit={handleChangePasswordSubmit}
+            handleSaveProfile={handleSaveProfile}
+            isChangingPassword={isChangingPassword}
+            isEditing={isEditing}
+            isGoogle={isGoogle}
+            isGuest={isGuest}
+            isUpdating={isUpdating}
+            lang={lang}
+            navigate={navigate}
+            passwordError={passwordError}
+            passwordForm={passwordForm}
+            passwordMessage={passwordMessage}
+            setAvatarModalOpen={setAvatarModalOpen}
+            setDeleteModalOpen={setDeleteModalOpen}
+            setEditForm={setEditForm}
+            setIsEditing={setIsEditing}
+            setLang={setLang}
+            setPasswordForm={setPasswordForm}
+            setShowConfirmPassword={setShowConfirmPassword}
+            setShowCurrentPassword={setShowCurrentPassword}
+            setShowNewPassword={setShowNewPassword}
+            setTheme={setTheme}
+            showConfirmPassword={showConfirmPassword}
+            showCurrentPassword={showCurrentPassword}
+            showNewPassword={showNewPassword}
+            theme={theme}
+          />
         )}
 
         {/* 6. AVATAR PICKER MODAL */}
