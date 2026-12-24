@@ -5,7 +5,7 @@ import { getModeStates } from '../services/modes.service.js';
 import { evaluateJourney } from '../services/journey.service.js';
 import { getCondition } from '../services/condition.service.js';
 import { getGraphSnapshot } from '../services/route.service.js';
-import { formatMinutesOfDay } from '../utils/format.js';
+import { formatMinutesOfDay, localNumber } from '../utils/format.js';
 import { MODE_META, modeLabel } from '../utils/modes.js';
 import { nearestStation } from '../utils/geo.js';
 import { ModeIcon } from './ModeIcon.jsx';
@@ -330,14 +330,14 @@ export function LiveJourney() {
                     }}
                   >
                     <ModeIcon mode={segment.mode} size={15} />
-                    {modeLabel(segment.mode, lang)} {segment.min}{lang === 'bn' ? 'মি' : 'm'}
+                    {modeLabel(segment.mode, lang)} {localNumber(segment.min, lang)}{lang === 'bn' ? 'মি' : 'm'}
                   </span>
                 </span>
               ))}
             </div>
             <div style={{ display: 'flex', gap: 22, flexWrap: 'wrap', paddingBottom: 4 }}>
-              <MiniStat label={t.saves} value={`${evaluation.bestSwitch.minutesSaved} ${t.min}`} />
-              <MiniStat label={t.extra} value={evaluation.bestSwitch.fare ? `৳${evaluation.bestSwitch.fare}` : '—'} />
+              <MiniStat label={t.saves} value={`${localNumber(evaluation.bestSwitch.minutesSaved, lang)} ${t.min}`} />
+              <MiniStat label={t.extra} value={evaluation.bestSwitch.fare ? `৳${localNumber(evaluation.bestSwitch.fare, lang)}` : '—'} />
               <MiniStat label={t.stay} value={formatMinutesOfDay(stayArrive, lang)} />
             </div>
           </section>
@@ -378,7 +378,7 @@ export function LiveJourney() {
                 </div>
                 <p className="t-body" style={{ marginTop: 4, color: 'var(--c70)', fontSize: 11.5, lineHeight: 1.45 }}>
                   {lang === 'bn' ? entry.reason.bn : entry.reason.en}
-                  {entry.fareMultiplier !== 1 ? ` · ৳×${entry.fareMultiplier}` : ''}
+                  {entry.fareMultiplier !== 1 ? ` · ৳×${localNumber(entry.fareMultiplier, lang)}` : ''}
                 </p>
               </div>
             ))}

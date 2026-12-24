@@ -80,7 +80,7 @@ export function Footer() {
             <h4 className="footer-heading">{isEn ? 'Realtime Feeds' : 'রিয়েলটাইম তথ্য'}</h4>
             <ul className="footer-stats-list">
               <li>
-                <strong>16</strong> {isEn ? 'Metro MRT-6 Stations' : 'মেট্রো স্টেশন কানেক্টিভিটি'}
+                <strong>{isEn ? '16' : '১৬'}</strong> {isEn ? 'Metro MRT-6 Stations' : 'মেট্রো স্টেশন কানেক্টিভিটি'}
               </li>
               <li>
                 <strong>Open-Meteo</strong> {isEn ? 'Live Precipitation Sync' : 'লাইভ বৃষ্টির পূর্বাভাস'}
