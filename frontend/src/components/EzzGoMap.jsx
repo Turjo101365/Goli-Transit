@@ -4,13 +4,14 @@ import { CircleMarker, MapContainer, Marker, Polyline, Popup, TileLayer, useMap,
 import '../styles/tokens.css';
 import { createRoute, getGraphSnapshot, simulateRoute } from '../services/route.service.js';
 import { getCondition } from '../services/condition.service.js';
-import { formatTime, toBanglaDigits } from '../utils/format.js';
+import { formatTime } from '../utils/format.js';
 import { nearestStation } from '../utils/geo.js';
 import { RouteOptionsTable } from './RouteOptionsTable.jsx';
 import { LocationSearchField } from './LocationSearchField.jsx';
 import { useLanguage } from '../state/LanguageContext.jsx';
 import { useTheme } from '../state/ThemeContext.jsx';
 import { useTrip } from '../state/TripContext.jsx';
+import { t, num, formatClock } from './map/text.js';
 
 const DHAKA_CENTER = [23.7808, 90.4];
 // Esri World Gray Canvas — free, no key, no signup — in both a dark and a
@@ -162,21 +163,6 @@ function MapClickHandler({ armed, onPick }) {
 	});
 
 	return null;
-}
-
-function t(bn, en, lang) {
-	return lang === 'en' ? en : bn;
-}
-
-function num(value, lang) {
-	return lang === 'bn' ? toBanglaDigits(value) : String(value);
-}
-
-// Same সকাল/দুপুর H:MM convention as formatTime, with live-ticking seconds
-// appended — a plain "clock" reads as static without them.
-function formatClock(date, lang) {
-	const seconds = String(date.getSeconds()).padStart(2, '0');
-	return `${formatTime(date, lang)}:${num(seconds, lang)}`;
 }
 
 // Real street address for a picked point, via Nominatim's reverse endpoint
