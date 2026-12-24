@@ -55,6 +55,22 @@ Deploy backend and frontend bundled together in a single Render Web Service to c
 
 ---
 
+## When the database does not connect
+
+Open `/health` on the backend. `db.reason` is `connection_failed` and `db.code` says why:
+
+| `db.code` | Meaning | What to do |
+| :--- | :--- | :--- |
+| `ENETUNREACH` | The host has only an IPv6 address, which Render cannot reach | Use the Supabase **pooler** address (`...pooler.supabase.com`), not `db.<ref>.supabase.co` |
+| `ENOTFOUND` | The host name does not exist | Check the host in `DATABASE_URL`; the project may be deleted or paused |
+| `ECONNREFUSED`, `ETIMEDOUT` | Nothing answers at that host and port | Check the port and that the database is running |
+| `28P01` | Wrong password | Put the current password into `DATABASE_URL` |
+| `XX000` | The pooler does not know the project or user | Check the region, and that the user is `postgres.<ref>`; a paused project must be restored |
+
+The server tries again by itself. A changed `DATABASE_URL` needs a new deploy.
+
+---
+
 ## Environment Variables Reference
 
 ### Backend (`goli-transit-backend`)
