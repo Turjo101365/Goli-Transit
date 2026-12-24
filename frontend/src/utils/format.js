@@ -51,3 +51,47 @@ export function formatMinutesOfDay(minutesSinceMidnight, lang) {
 	const date = new Date(0, 0, 0, Math.floor(minutesSinceMidnight / 60), minutesSinceMidnight % 60);
 	return formatTime(date, lang);
 }
+
+// A number (or a string with digits) in the numerals of the chosen language; empty values count as 0.
+export function localNumber(value, lang) {
+	const text = String(value ?? 0);
+	return lang === 'bn' ? toBanglaDigits(text) : text;
+}
+
+const MONTHS = {
+	bn: ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'],
+	en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+};
+
+// "24 Dec 2026" / "২৪ ডিসেম্বর ২০২৬". A value that is not a date comes back unchanged.
+export function formatDate(value, lang) {
+	if (!value) return lang === 'bn' ? 'তথ্য নেই' : 'Not available';
+	const date = new Date(value);
+	if (Number.isNaN(date.getTime())) return String(value);
+	const month = (MONTHS[lang] || MONTHS.en)[date.getMonth()];
+	return `${localNumber(date.getDate(), lang)} ${month} ${localNumber(date.getFullYear(), lang)}`;
+}
+
+// The same with a 24-hour clock, for tables: "24 Dec 2026, 14:05"
+export function formatDateTime(value, lang) {
+	if (!value) return lang === 'bn' ? 'তথ্য নেই' : 'N/A';
+	const date = new Date(value);
+	if (Number.isNaN(date.getTime())) return String(value);
+	const clock = [date.getHours(), date.getMinutes()].map((part) => String(part).padStart(2, '0')).join(':');
+	return `${formatDate(value, lang)}, ${localNumber(clock, lang)}`;
+}
+
+// "5 min ago", "3 hours ago", "2 days ago"; after a week the date itself.
+export function formatTimeAgo(value, lang, now = new Date()) {
+	if (!value) return '';
+	const minutes = Math.floor((now - new Date(value)) / 60000);
+	const hours = Math.floor(minutes / 60);
+	const days = Math.floor(hours / 24);
+	const ago = (count, bn, en) => (lang === 'bn' ? `${toBanglaDigits(count)} ${bn} আগে` : `${count} ${en} ago`);
+
+	if (minutes < 1) return lang === 'bn' ? 'এইমাত্র' : 'Just now';
+	if (minutes < 60) return ago(minutes, 'মিনিট', 'min');
+	if (hours < 24) return ago(hours, 'ঘণ্টা', 'hours');
+	if (days < 7) return ago(days, 'দিন', 'days');
+	return formatDate(value, lang);
+}

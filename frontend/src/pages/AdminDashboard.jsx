@@ -19,39 +19,9 @@ import {
 } from '../services/admin.service.js';
 import { useLanguage } from '../state/LanguageContext.jsx';
 import { useTheme } from '../state/ThemeContext.jsx';
-import { toBanglaDigits } from '../utils/format.js';
+import { formatDateTime, localNumber } from '../utils/format.js';
 import { Loader } from '../components/UI/Loader.jsx';
 import '../styles/tokens.css';
-
-function num(val, lang) {
-  if (val === null || val === undefined) return '0';
-  return lang === 'bn' ? toBanglaDigits(val) : String(val);
-}
-
-function formatDate(value, lang) {
-  if (!value) return lang === 'bn' ? 'তথ্য নেই' : 'N/A';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return String(value);
-
-  const day = date.getDate();
-  const year = date.getFullYear();
-  const monthNamesBn = [
-    'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
-    'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
-  ];
-  const monthNamesEn = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-  ];
-
-  const hours = date.getHours().toString().padStart(2, '0');
-  const minutes = date.getMinutes().toString().padStart(2, '0');
-
-  if (lang === 'bn') {
-    return `${toBanglaDigits(day)} ${monthNamesBn[date.getMonth()]} ${toBanglaDigits(year)}, ${toBanglaDigits(hours)}:${toBanglaDigits(minutes)}`;
-  }
-  return `${day} ${monthNamesEn[date.getMonth()]} ${year}, ${hours}:${minutes}`;
-}
 
 export function AdminDashboard({ authUser }) {
   const { lang } = useLanguage();
@@ -495,7 +465,7 @@ export function AdminDashboard({ authUser }) {
                 </span>
                 <span style={{ color: 'var(--c45)', fontSize: 12 }}>•</span>
                 <span style={{ color: 'var(--c70)', fontSize: 12.5, fontFamily: 'var(--data)' }}>
-                  {lang === 'bn' ? `মোট রেজিস্টার্ড ইউজার: ${num(userTotal, lang)}` : `Total Users: ${userTotal}`}
+                  {lang === 'bn' ? `মোট রেজিস্টার্ড ইউজার: ${localNumber(userTotal, lang)}` : `Total Users: ${userTotal}`}
                 </span>
               </div>
             </div>
@@ -578,7 +548,7 @@ export function AdminDashboard({ authUser }) {
                     color: isActive ? '#FFFFFF' : 'var(--c70)',
                     border: '1px solid var(--line)'
                   }}>
-                    {num(countBadge, lang)}
+                    {localNumber(countBadge, lang)}
                   </span>
                 )}
               </button>
@@ -606,7 +576,7 @@ export function AdminDashboard({ authUser }) {
                     onClick={() => setUserSubTab('users')}
                     style={{ fontWeight: 700 }}
                   >
-                    👤 {lang === 'bn' ? 'রেজিস্টার্ড ইউজার' : 'Registered Users'} ({num(userTotal, lang)})
+                    👤 {lang === 'bn' ? 'রেজিস্টার্ড ইউজার' : 'Registered Users'} ({localNumber(userTotal, lang)})
                   </button>
                   <button
                     type="button"
@@ -614,7 +584,7 @@ export function AdminDashboard({ authUser }) {
                     onClick={() => setUserSubTab('guests')}
                     style={{ fontWeight: 700 }}
                   >
-                    🎟️ {lang === 'bn' ? 'গেস্ট লগইন সেশন (MySQL DB)' : 'Guest Logins & Sessions'} ({num(guestTotal, lang)})
+                    🎟️ {lang === 'bn' ? 'গেস্ট লগইন সেশন (MySQL DB)' : 'Guest Logins & Sessions'} ({localNumber(guestTotal, lang)})
                   </button>
                   <button
                     type="button"
@@ -728,13 +698,13 @@ export function AdminDashboard({ authUser }) {
                                   </span>
                                 </td>
                                 <td style={{ padding: '10px 12px', color: 'var(--cream)' }}>
-                                  {num(u.tripCount, lang)}
+                                  {localNumber(u.tripCount, lang)}
                                 </td>
                                 <td style={{ padding: '10px 12px', color: 'var(--metro)', fontWeight: 600 }}>
-                                  {num(u.savedRoutesCount, lang)}
+                                  {localNumber(u.savedRoutesCount, lang)}
                                 </td>
                                 <td style={{ padding: '10px 12px', color: 'var(--c70)', fontSize: 12.5 }}>
-                                  {formatDate(u.createdAt, lang)}
+                                  {formatDateTime(u.createdAt, lang)}
                                 </td>
                                 <td style={{ padding: '10px 12px', textAlign: 'right' }}>
                                   <div style={{ display: 'inline-flex', gap: 6 }}>
@@ -795,7 +765,7 @@ export function AdminDashboard({ authUser }) {
                         style={{ flex: 1 }}
                       />
                       <span style={{ fontSize: 13, color: 'var(--c70)' }}>
-                        {lang === 'bn' ? `মোট ${num(guestTotal, lang)} টি গেস্ট সেশন (ডেটাবেজে সংরক্ষিত)` : `Total ${guestTotal} guest sessions in database`}
+                        {lang === 'bn' ? `মোট ${localNumber(guestTotal, lang)} টি গেস্ট সেশন (ডেটাবেজে সংরক্ষিত)` : `Total ${guestTotal} guest sessions in database`}
                       </span>
                     </div>
 
@@ -835,13 +805,13 @@ export function AdminDashboard({ authUser }) {
                                   </span>
                                 </td>
                                 <td style={{ padding: '10px 12px', color: 'var(--cream)' }}>
-                                  {num(g.tripCount, lang)}
+                                  {localNumber(g.tripCount, lang)}
                                 </td>
                                 <td style={{ padding: '10px 12px', color: 'var(--metro)', fontWeight: 600 }}>
-                                  {num(g.savedRoutesCount, lang)}
+                                  {localNumber(g.savedRoutesCount, lang)}
                                 </td>
                                 <td style={{ padding: '10px 12px', color: 'var(--c70)', fontSize: 12.5 }}>
-                                  {formatDate(g.createdAt, lang)}
+                                  {formatDateTime(g.createdAt, lang)}
                                 </td>
                                 <td style={{ padding: '10px 12px', textAlign: 'right' }}>
                                   <div style={{ display: 'inline-flex', gap: 6 }}>
@@ -887,7 +857,7 @@ export function AdminDashboard({ authUser }) {
                       onClick={() => setNetworkSubTab('nodes')}
                       style={{ fontWeight: 700 }}
                     >
-                      🚇 {lang === 'bn' ? 'স্টেশন ও ট্রানজিট নোড' : 'Stations & Nodes'} ({num(nodes.length, lang)})
+                      🚇 {lang === 'bn' ? 'স্টেশন ও ট্রানজিট নোড' : 'Stations & Nodes'} ({localNumber(nodes.length, lang)})
                     </button>
                     <button
                       type="button"
@@ -895,7 +865,7 @@ export function AdminDashboard({ authUser }) {
                       onClick={() => setNetworkSubTab('saved_routes')}
                       style={{ fontWeight: 700 }}
                     >
-                      🧭 {lang === 'bn' ? 'সংরক্ষিত রুটসমূহ' : 'Commuter Saved Routes'} ({num(savedRouteTotal, lang)})
+                      🧭 {lang === 'bn' ? 'সংরক্ষিত রুটসমূহ' : 'Commuter Saved Routes'} ({localNumber(savedRouteTotal, lang)})
                     </button>
                   </div>
 
@@ -1098,10 +1068,10 @@ export function AdminDashboard({ authUser }) {
                                   </span>
                                 </td>
                                 <td style={{ padding: '10px 12px', color: 'var(--metro)', fontWeight: 600 }}>
-                                  {r.durationMinutes ? `${num(r.durationMinutes, lang)} ${lang === 'bn' ? 'মি.' : 'min'}` : '—'}
+                                  {r.durationMinutes ? `${localNumber(r.durationMinutes, lang)} ${lang === 'bn' ? 'মি.' : 'min'}` : '—'}
                                 </td>
                                 <td style={{ padding: '10px 12px', color: 'var(--c70)', fontSize: 12 }}>
-                                  {formatDate(r.createdAt, lang)}
+                                  {formatDateTime(r.createdAt, lang)}
                                 </td>
                                 <td style={{ padding: '10px 12px', textAlign: 'right' }}>
                                   <div style={{ display: 'inline-flex', gap: 6 }}>
@@ -1561,7 +1531,7 @@ export function AdminDashboard({ authUser }) {
                     onClick={() => setUserModalTab('routes')}
                     style={{ fontWeight: 600 }}
                   >
-                    🧭 {lang === 'bn' ? 'সংরক্ষিত রুটসমূহ' : 'Saved Routes'} ({num(viewingUserDetails.savedRoutes?.length || 0, lang)})
+                    🧭 {lang === 'bn' ? 'সংরক্ষিত রুটসমূহ' : 'Saved Routes'} ({localNumber(viewingUserDetails.savedRoutes?.length || 0, lang)})
                   </button>
                   <button
                     type="button"
@@ -1569,7 +1539,7 @@ export function AdminDashboard({ authUser }) {
                     onClick={() => setUserModalTab('trips')}
                     style={{ fontWeight: 600 }}
                   >
-                    🚗 {lang === 'bn' ? 'সম্পন্ন করা ট্রিপ' : 'Completed Trips'} ({num(viewingUserDetails.trips?.length || 0, lang)})
+                    🚗 {lang === 'bn' ? 'সম্পন্ন করা ট্রিপ' : 'Completed Trips'} ({localNumber(viewingUserDetails.trips?.length || 0, lang)})
                   </button>
                   <button
                     type="button"
@@ -1577,7 +1547,7 @@ export function AdminDashboard({ authUser }) {
                     onClick={() => setUserModalTab('timeline')}
                     style={{ fontWeight: 600 }}
                   >
-                    ⚡ {lang === 'bn' ? 'অ্যাক্টিভিটি টাইমলাইন' : 'Activity Timeline'} ({num(viewingUserDetails.activities?.length || 0, lang)})
+                    ⚡ {lang === 'bn' ? 'অ্যাক্টিভিটি টাইমলাইন' : 'Activity Timeline'} ({localNumber(viewingUserDetails.activities?.length || 0, lang)})
                   </button>
                 </div>
 
@@ -1589,31 +1559,31 @@ export function AdminDashboard({ authUser }) {
                       <div style={{ background: 'var(--ground)', padding: '12px 14px', borderRadius: 6, border: '1px solid var(--line)' }}>
                         <div style={{ fontSize: 11.5, color: 'var(--c70)' }}>{lang === 'bn' ? 'মোট ট্রিপ' : 'Total Trips'}</div>
                         <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--cream)', marginTop: 4 }}>
-                          {num(viewingUserDetails.stats?.totalTrips || 0, lang)}
+                          {localNumber(viewingUserDetails.stats?.totalTrips || 0, lang)}
                         </div>
                       </div>
                       <div style={{ background: 'var(--ground)', padding: '12px 14px', borderRadius: 6, border: '1px solid var(--line)' }}>
                         <div style={{ fontSize: 11.5, color: 'var(--c70)' }}>{lang === 'bn' ? 'মোট দূরত্ব' : 'Total Distance'}</div>
                         <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--metro)', marginTop: 4 }}>
-                          {num(viewingUserDetails.stats?.totalDistanceKm || 0, lang)} km
+                          {localNumber(viewingUserDetails.stats?.totalDistanceKm || 0, lang)} km
                         </div>
                       </div>
                       <div style={{ background: 'var(--ground)', padding: '12px 14px', borderRadius: 6, border: '1px solid var(--line)' }}>
                         <div style={{ fontSize: 11.5, color: 'var(--c70)' }}>{lang === 'bn' ? 'সংরক্ষিত রুট' : 'Saved Routes'}</div>
                         <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--cream)', marginTop: 4 }}>
-                          {num(viewingUserDetails.stats?.totalSavedRoutes || 0, lang)}
+                          {localNumber(viewingUserDetails.stats?.totalSavedRoutes || 0, lang)}
                         </div>
                       </div>
                       <div style={{ background: 'var(--ground)', padding: '12px 14px', borderRadius: 6, border: '1px solid var(--line)' }}>
                         <div style={{ fontSize: 11.5, color: 'var(--c70)' }}>{lang === 'bn' ? 'প্রিয় স্টেশন' : 'Favorite Stops'}</div>
                         <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--cream)', marginTop: 4 }}>
-                          {num(viewingUserDetails.stats?.totalFavoriteStops || 0, lang)}
+                          {localNumber(viewingUserDetails.stats?.totalFavoriteStops || 0, lang)}
                         </div>
                       </div>
                       <div style={{ background: 'var(--ground)', padding: '12px 14px', borderRadius: 6, border: '1px solid var(--line)' }}>
                         <div style={{ fontSize: 11.5, color: 'var(--c70)' }}>{lang === 'bn' ? 'যাত্রী রিপোর্ট' : 'Reports Filed'}</div>
                         <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--cream)', marginTop: 4 }}>
-                          {num(viewingUserDetails.stats?.totalIncidentReports || 0, lang)}
+                          {localNumber(viewingUserDetails.stats?.totalIncidentReports || 0, lang)}
                         </div>
                       </div>
                     </div>
@@ -1654,11 +1624,11 @@ export function AdminDashboard({ authUser }) {
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--line)', paddingBottom: 6, marginBottom: 6 }}>
                           <span style={{ color: 'var(--c70)' }}>{lang === 'bn' ? 'রেজিস্ট্রেশন তারিখ:' : 'Registered On:'}</span>
-                          <span>{formatDate(viewingUserDetails.user.createdAt, lang)}</span>
+                          <span>{formatDateTime(viewingUserDetails.user.createdAt, lang)}</span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--line)', paddingBottom: 6, marginBottom: 6 }}>
                           <span style={{ color: 'var(--c70)' }}>{lang === 'bn' ? 'সর্বশেষ লগইন:' : 'Last Login:'}</span>
-                          <span>{viewingUserDetails.user.lastLoginAt ? formatDate(viewingUserDetails.user.lastLoginAt, lang) : (lang === 'bn' ? 'তথ্য নেই' : 'N/A')}</span>
+                          <span>{viewingUserDetails.user.lastLoginAt ? formatDateTime(viewingUserDetails.user.lastLoginAt, lang) : (lang === 'bn' ? 'তথ্য নেই' : 'N/A')}</span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                           <span style={{ color: 'var(--c70)' }}>{lang === 'bn' ? 'কমিউটার লেভেল:' : 'Commuter Tier:'}</span>
@@ -1693,7 +1663,7 @@ export function AdminDashboard({ authUser }) {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <div style={{ fontSize: 13, color: 'var(--c70)' }}>
                       {lang === 'bn'
-                        ? `এই ব্যবহারকারীর দ্বারা সংরক্ষিত মোট ${num(viewingUserDetails.savedRoutes?.length || 0, lang)} টি রুট:`
+                        ? `এই ব্যবহারকারীর দ্বারা সংরক্ষিত মোট ${localNumber(viewingUserDetails.savedRoutes?.length || 0, lang)} টি রুট:`
                         : `Total ${viewingUserDetails.savedRoutes?.length || 0} routes saved by this commuter:`}
                     </div>
 
@@ -1731,10 +1701,10 @@ export function AdminDashboard({ authUser }) {
                                   </span>
                                 </td>
                                 <td style={{ padding: '8px 10px', color: 'var(--metro)', fontWeight: 600 }}>
-                                  {r.durationMinutes ? `${num(r.durationMinutes, lang)} min` : '—'}
+                                  {r.durationMinutes ? `${localNumber(r.durationMinutes, lang)} min` : '—'}
                                 </td>
                                 <td style={{ padding: '8px 10px', color: 'var(--c70)', fontSize: 12 }}>
-                                  {formatDate(r.createdAt, lang)}
+                                  {formatDateTime(r.createdAt, lang)}
                                 </td>
                                 <td style={{ padding: '8px 10px', textAlign: 'right' }}>
                                   <button
@@ -1761,7 +1731,7 @@ export function AdminDashboard({ authUser }) {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <div style={{ fontSize: 13, color: 'var(--c70)' }}>
                       {lang === 'bn'
-                        ? `এই ব্যবহারকারীর দ্বারা সম্পন্ন মোট ${num(viewingUserDetails.trips?.length || 0, lang)} টি ট্রিপ:`
+                        ? `এই ব্যবহারকারীর দ্বারা সম্পন্ন মোট ${localNumber(viewingUserDetails.trips?.length || 0, lang)} টি ট্রিপ:`
                         : `Total ${viewingUserDetails.trips?.length || 0} trips logged by this commuter:`}
                     </div>
 
@@ -1795,13 +1765,13 @@ export function AdminDashboard({ authUser }) {
                                   </span>
                                 </td>
                                 <td style={{ padding: '8px 10px', color: 'var(--metro)', fontWeight: 600 }}>
-                                  {t.distanceKm ? `${num(t.distanceKm, lang)} km` : '—'}
+                                  {t.distanceKm ? `${localNumber(t.distanceKm, lang)} km` : '—'}
                                 </td>
                                 <td style={{ padding: '8px 10px', color: 'var(--cream)' }}>
-                                  {t.durationMinutes ? `${num(t.durationMinutes, lang)} min` : '—'}
+                                  {t.durationMinutes ? `${localNumber(t.durationMinutes, lang)} min` : '—'}
                                 </td>
                                 <td style={{ padding: '8px 10px', color: 'var(--c70)', fontSize: 12 }}>
-                                  {formatDate(t.createdAt, lang)}
+                                  {formatDateTime(t.createdAt, lang)}
                                 </td>
                               </tr>
                             ))}
@@ -1883,7 +1853,7 @@ export function AdminDashboard({ authUser }) {
                                     {act.title}
                                   </div>
                                   <span style={{ fontSize: 11.5, color: 'var(--c70)' }}>
-                                    🕒 {formatDate(act.createdAt, lang)}
+                                    🕒 {formatDateTime(act.createdAt, lang)}
                                   </span>
                                 </div>
 
