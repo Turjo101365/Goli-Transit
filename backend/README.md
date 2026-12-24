@@ -8,7 +8,10 @@ Run from this folder:
 
 Default local URL: `http://127.0.0.1:8080`
 
-The migration seeds a local demo account for first-time login:
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12 characters or more) to get an admin account: the server creates it on start-up, and
+changing the password there and restarting changes it in the database too. No admin account is built in.
+
+Outside production an empty database also gets a commuter demo account:
 
 `demo@ezzgo.local`
 

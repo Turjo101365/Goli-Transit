@@ -163,16 +163,4 @@ VALUES
 )
 ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP;
 
--- 6. Promote demo user (or create default admin account)
-UPDATE users SET role = 'admin' WHERE email = 'demo@ezzgo.local' OR id = 1;
-
--- Insert default admin account if not exists (password: 'Admin@123')
-INSERT INTO users (name, email, role, status, password_hash)
-VALUES (
-  'System Administrator',
-  'admin@ezzgo.com',
-  'admin',
-  'active',
-  '$2a$10$wE1q4B9jYnJ3QoA4Jp4z7.06TqMvh01tNnC3LwFjC5yPj3m/J1uCe'
-)
-ON DUPLICATE KEY UPDATE role = 'admin';
+-- The admin account is not seeded here: set ADMIN_EMAIL and ADMIN_PASSWORD and the server creates it.
