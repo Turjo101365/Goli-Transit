@@ -6,7 +6,8 @@ import { redisClient } from './redis.client.js';
 import { redisConfig } from '../config/redis.js';
 import { Graph } from '../core/graph-engine/graph.js';
 
-const GRAPH_CACHE_KEY = 'graph-cache:v2:snapshot';
+// v3: edges carry fareTaka — a v2 entry would bring the graph back without fares.
+const GRAPH_CACHE_KEY = 'graph-cache:v3:snapshot';
 
 export const graphCache = {
 	graph: null,
@@ -41,6 +42,7 @@ function graphFromSnapshot(snapshot) {
 	for (const edgeData of snapshot.edges || []) {
 		const edge = graph.addEdge(edgeData.from, edgeData.to, edgeData.mode, Number(edgeData.baseWeight));
 		edge.currentWeight = Number(edgeData.currentWeight);
+		edge.fareTaka = Number(edgeData.fareTaka) || 0;
 		for (const vehicle of edgeData.allowedVehicles || []) {
 			edge.allowedVehicles.add(vehicle);
 		}

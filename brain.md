@@ -145,7 +145,7 @@ Most files under `backend/src/modules/` are unused starter stubs. The important 
 
 ### Cache and resilience behavior
 
-- Graph snapshot key: Redis `graph-cache:v2:snapshot`.
+- Graph snapshot key: Redis `graph-cache:v3:snapshot`.
 - Route keys: Redis `route-cache:v1:*`, hashed from endpoints, preferred/avoided modes, and vehicle type.
 - Redis graph and route TTLs are configurable.
 - Route results are also held in a process `Map`, but those memory entries have no TTL.
